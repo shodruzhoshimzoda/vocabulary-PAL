@@ -1,0 +1,73 @@
+package domain
+
+import (
+	"errors"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"github.com/google/uuid"
+)
+
+const (
+	MaxWordLen = 100
+	MaxInfoLen = 2000
+)
+
+var (
+	ErrNotFound = errors.New("word not found")
+)
+
+type Word struct {
+	UUID       uuid.UUID `json:"uuid"`
+	EN         string    `json:"en"`
+	RU         string    `json:"ru"`
+	Info       string    `json:"info"`
+	Created_at time.Time `json:"created_at"`
+	Updated_at time.Time `json:"updated_at"`
+}
+
+type WordInput struct {
+	EN   string `json:"en"`
+	RU   string `json:"ru"`
+	Info string `json:"info"`
+}
+
+type ValidationError struct {
+	Fields map[string]string
+}
+
+func (v *ValidationError) Error() string {
+	return "validation failed"
+}
+
+func NewWordInput(en, ru, info string) (WordInput, error) {
+
+	word := WordInput{
+		EN:   strings.TrimSpace(en),
+		RU:   strings.TrimSpace(ru),
+		Info: strings.TrimSpace(info),
+	}
+
+	// validate our word
+	fields := map[string]string{}
+
+	validate := func(name, value string, max int, required bool) {
+		if required && value == "" {
+			fields[name] = "required"
+			return
+		}
+		if utf8.RuneCountInString(value) > max {
+			fields[name] = "too long"
+		}
+	}
+	validate("en", word.EN, MaxWordLen, true)
+	validate("ru", word.RU, MaxWordLen, true)
+	validate("info", word.Info, MaxInfoLen, false)
+
+	if len(fields) > 0 {
+		return WordInput{}, &ValidationError{Fields: fields}
+	}
+	return word, nil
+
+}
