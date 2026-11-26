@@ -19,12 +19,12 @@ var (
 )
 
 type Word struct {
-	UUID       uuid.UUID `json:"uuid"`
-	EN         string    `json:"en"`
-	RU         string    `json:"ru"`
-	Info       string    `json:"info"`
-	Created_at time.Time `json:"created_at"`
-	Updated_at time.Time `json:"updated_at"`
+	ID       	uuid.UUID `json:"id"`
+	EN         	string    `json:"en"`
+	RU         	string    `json:"ru"`
+	Info       	string    `json:"info"`
+	CreatedAt 	time.Time `json:"created_at"`
+	UpdatedAt 	time.Time `json:"updated_at"`
 }
 
 type WordInput struct {
