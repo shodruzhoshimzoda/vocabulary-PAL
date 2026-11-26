@@ -1,0 +1,137 @@
+package handler
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
+
+	domain "github.com/shodruzhoshimzoda/vocabulary/internal/domain/word"
+)
+
+type WordService interface {
+	Create(ctx context.Context, en, ru, info string) (domain.Word, error)
+	List(ctx context.Context) ([]domain.Word, error)
+	Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain.Word, error)
+	Delete(ctx context.Context, id uuid.UUID) error
+	Get(ctx context.Context, id uuid.UUID)						(domain.Word, error)
+}
+
+type WordHandler struct {
+	words WordService
+	log   *slog.Logger
+}
+
+func NewWordHandler(words WordService, log *slog.Logger) *WordHandler {
+	return &WordHandler{words: words, log: log}
+}
+
+func (h *WordHandler) Get(c *gin.Context) {
+	id, ok := parseID(c)
+	if !ok {
+		return
+	}
+
+	word, err := h.words.Get(c.Request.Context(), id); 
+	if err != nil {
+		h.fail(c, err)
+		return
+	}
+	c.JSON(200, word)
+}
+
+func (h *WordHandler) List(c *gin.Context) {
+	words, err := h.words.List(c.Request.Context())
+	if err != nil {
+		h.fail(c, err)
+		return
+	}
+	if words == nil {
+		words = []domain.Word{}
+	}
+	c.JSON(http.StatusOK, words)
+}
+
+func (h *WordHandler) Create(c *gin.Context) {
+	var in domain.WordInput
+	if !bindJSON(c, &in) {
+		return
+	}
+	word, err := h.words.Create(c.Request.Context(), in.EN, in.RU, in.Info)
+	if err != nil {
+		h.fail(c, err)
+		return
+	}
+	c.JSON(http.StatusCreated, word)
+}
+
+func (h *WordHandler) Update(c *gin.Context) {
+	id, ok := parseID(c)
+	if !ok {
+		return
+	}
+	var in domain.WordInput
+	if !bindJSON(c, &in) {
+		return
+	}
+	word, err := h.words.Update(c.Request.Context(), id, in.EN, in.RU, in.Info)
+	if err != nil {
+		h.fail(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, word)
+}
+
+func (h *WordHandler) Delete(c *gin.Context) {
+	id, ok := parseID(c)
+	if !ok {
+		return
+	}
+	if err := h.words.Delete(c.Request.Context(), id); err != nil {
+		h.fail(c, err)
+		return
+	}
+	c.Status(http.StatusNoContent)
+}
+
+func bindJSON(c *gin.Context, dst any) bool {
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
+	if err := c.ShouldBindJSON(dst); err != nil {
+		errorJSON(c, http.StatusBadRequest, "bad_json", "invalid JSON body")
+		return false
+	}
+	return true
+}
+
+func parseID(c *gin.Context) (uuid.UUID, bool) {
+	id, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		errorJSON(c, http.StatusBadRequest, "invalid_id", "invalid word id")
+		return uuid.Nil, false
+	}
+	return id, true
+}
+
+func (h *WordHandler) fail(c *gin.Context, err error) {
+	var ve *domain.ValidationError
+	switch {
+	case errors.As(err, &ve):
+		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": gin.H{
+			"code":    "validation",
+			"message": "invalid data",
+			"fields":  ve.Fields,
+		}})
+	case errors.Is(err, domain.ErrNotFound):
+		errorJSON(c, http.StatusNotFound, "not_found", "word not found")
+	default:
+		h.log.Error("internal error", "err", err)
+		errorJSON(c, http.StatusInternalServerError, "internal", "internal error")
+	}
+}
+
+func errorJSON(c *gin.Context, status int, code, message string) {
+	c.JSON(status, gin.H{"error": gin.H{"code": code, "message": message}})
+}

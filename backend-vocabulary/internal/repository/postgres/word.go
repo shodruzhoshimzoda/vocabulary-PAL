@@ -1,0 +1,102 @@
+package postgres
+
+import (
+	"context"
+	"errors"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	domain_word "github.com/shodruzhoshimzoda/vocabulary/internal/domain/word"
+)
+
+
+
+
+type WordRepo struct {
+	pool *pgxpool.Pool
+}
+
+
+func NewWordRepo(pool *pgxpool.Pool) *WordRepo {
+	return &WordRepo{
+		pool: pool,
+	}
+}
+
+const wordColumns = `id, en, ru, info, created_at, updated_at`
+
+func scanWord(row pgx.Row) (domain_word.Word, error) {
+
+	var word domain_word.Word
+
+	err := row.Scan(&word.ID, &word.EN, &word.RU, &word.Info, &word.CreatedAt, &word.UpdatedAt)
+
+	return word, err
+}
+
+
+func (r *WordRepo) Create(ctx context.Context, in domain_word.WordInput) (domain_word.Word, error) {
+	return scanWord(r.pool.QueryRow(ctx,
+		`INSERT INTO words (en, ru, info) VALUES ($1, $2, $3) RETURNING `+wordColumns,
+		in.EN, in.RU, in.Info,
+	))
+}
+
+func (r *WordRepo) List(ctx context.Context) ([]domain_word.Word, error) {
+	rows, err := r.pool.Query(ctx, `SELECT `+wordColumns+` FROM words ORDER BY created_at, id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	words := []domain_word.Word{}
+	for rows.Next() {
+		w, err := scanWord(rows)
+		if err != nil {
+			return nil, err
+		}
+		words = append(words, w)
+	}
+	return words, rows.Err()
+}
+
+func (r *WordRepo) Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain_word.Word, error) {
+	w, err := scanWord(r.pool.QueryRow(ctx,
+		`UPDATE words SET en = $2, ru = $3, info = $4, updated_at = now() WHERE id = $1 RETURNING `+wordColumns,
+		id, en, ru, info,
+	))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain_word.Word{}, domain_word.ErrNotFound
+	}
+	return w, err
+}
+
+func (r *WordRepo) Delete(ctx context.Context, id uuid.UUID) error {
+	tag, err := r.pool.Exec(ctx, `DELETE FROM words WHERE id = $1`, id)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return domain_word.ErrNotFound
+	}
+	return nil
+}
+
+func (r *WordRepo) Get(ctx context.Context, id uuid.UUID) (domain_word.Word, error) {
+
+	query := `SELECT `+ wordColumns + " FROM words WHERE id = $1"
+
+	word, err := scanWord(r.pool.QueryRow(ctx, query,id))
+	if err != nil {
+
+		if err := pgx.ErrNoRows; err != nil {
+			return domain_word.Word{}, domain_word.ErrNotFound
+		}
+		return domain_word.Word{}, err
+	}
+
+	return word, err
+	
+}
+

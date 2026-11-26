@@ -1,0 +1,62 @@
+package service
+
+import (
+	"context"
+
+	"github.com/google/uuid"
+	domain "github.com/shodruzhoshimzoda/vocabulary/internal/domain/word"
+	domain_word "github.com/shodruzhoshimzoda/vocabulary/internal/domain/word"
+)
+
+// The DB layer must meet the needs of the service layer handlers.
+type WordRespository interface {
+	Create(ctx context.Context, in domain.WordInput) (domain.Word, error)
+	List(ctx context.Context) ([]domain.Word, error)
+	Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain.Word, error)
+	Delete(ctx context.Context, id uuid.UUID) error
+	Get(ctx context.Context, id uuid.UUID) (domain.Word, error)
+}
+
+type WordService struct {
+	repo WordRespository
+}
+
+func NewWordService(repo WordRespository) *WordService {
+	return &WordService{
+		repo: repo,
+	}
+}
+
+// Create - create word service
+func (w *WordService) Create(ctx context.Context, en, ru, info string) (domain_word.Word, error) {
+	word, err := domain.NewWordInput(en, ru, info)
+	if err != nil {
+		return domain.Word{}, err
+	}
+	return w.repo.Create(ctx, word)
+}
+
+func (w *WordService) Get(ctx context.Context, id uuid.UUID) (domain.Word, error) {
+	word, err := w.repo.Get(ctx, id)
+	if err != nil {
+		return domain_word.Word{}, err
+	}
+
+	return word, nil
+}
+
+// List - Get all the  words from the list
+func (w *WordService) List(ctx context.Context) ([]domain_word.Word, error) {
+	return w.repo.List(ctx)
+}
+
+// Update specific word in the list
+func (w *WordService) Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain.Word, error) {
+
+	return w.repo.Update(ctx, id, en, ru, info)
+
+}
+
+func (w *WordService) Delete(ctx context.Context, id uuid.UUID) error {
+	return w.repo.Delete(ctx, id)
+}
