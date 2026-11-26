@@ -74,10 +74,10 @@ func run(log *slog.Logger) error {
 	select {
 	case err :=	<- errCh:
 		if errors.Is(err, http.ErrServerClosed) {
-			return err
+			return nil
 		}
 
-		return nil
+		return err
 	case <-ctx.Done():
 		log.Info("shutting down")
 		shutDownCtx, cancel := context.WithTimeout(context.Background(), 10 * time.Second)
