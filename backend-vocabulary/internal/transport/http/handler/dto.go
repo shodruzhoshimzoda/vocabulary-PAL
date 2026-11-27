@@ -1,0 +1,47 @@
+package handler
+
+import (
+	"time"
+
+	"github.com/google/uuid"
+	domain_word "github.com/shodruzhoshimzoda/vocabulary/internal/domain/word"
+)
+
+// WordRequest - word request body
+type WordRequest struct {
+	EN 		string 		`json:"en"`
+	RU 		string 		`json:"ru"`
+	Info 	string		`json:"info"`
+}
+
+//  WordResponse - word response body
+type WordResponse struct {
+	ID 			uuid.UUID		`json:"id"`
+	EN 			string 			`json:"en"`
+	RU 			string 			`json:"ru"`
+	Info 		string			`json:"info"`
+	CreatedAt 	time.Time		`json:"created_at"`
+	UpdatedAt 	time.Time		`json:"updated_at"`
+
+}
+
+func toWordResponse(w domain_word.Word) WordResponse {
+	return WordResponse{
+		ID: w.ID,
+		EN: w.EN,
+		RU: w.RU,
+		Info: w.Info,
+		CreatedAt: w.CreatedAt,
+		UpdatedAt: w.UpdatedAt,
+	}
+}
+
+func toWordResponses(words []domain_word.Word) []WordResponse {
+	wordList := make([]WordResponse, len(words))
+
+	for _, word := range words {
+		wordList = append(wordList, toWordResponse(word))
+	}
+
+	return wordList
+}
