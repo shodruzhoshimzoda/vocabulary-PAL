@@ -27,8 +27,8 @@ export const listWords = () => request('/api/words')
 export const createWord = (word) =>
   request('/api/words', { method: 'POST', body: JSON.stringify(word) })
 
-export const updateWord = (uuid, word) =>
-  request(`/api/words/${uuid}`, { method: 'PUT', body: JSON.stringify(word) })
+export const updateWord = (id, word) =>
+  request(`/api/words/${id}`, { method: 'PUT', body: JSON.stringify(word) })
 
-export const deleteWord = (uuid) =>
-  request(`/api/words/${uuid}`, { method: 'DELETE' })
+export const deleteWord = (id) =>
+  request(`/api/words/${id}`, { method: 'DELETE' })

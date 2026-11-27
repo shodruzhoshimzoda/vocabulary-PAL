@@ -19,8 +19,8 @@ export default function App() {
 
   async function handleSave(data) {
     if (modal.word) {
-      const updated = await updateWord(modal.word.uuid, data)
-      setWords((ws) => ws.map((w) => (w.uuid === updated.uuid ? updated : w)))
+      const updated = await updateWord(modal.word.id, data)
+      setWords((ws) => ws.map((w) => (w.id === updated.id ? updated : w)))
     } else {
       const created = await createWord(data)
       setWords((ws) => [...ws, created])
@@ -31,9 +31,9 @@ export default function App() {
   async function handleDelete(word) {
     if (!window.confirm(`Удалить "${word.en} - ${word.ru}"?`)) return
     try {
-      await deleteWord(word.uuid)
-      setWords((ws) => ws.filter((w) => w.uuid !== word.uuid))
-      if (openId === word.uuid) setOpenId(null)
+      await deleteWord(word.id)
+      setWords((ws) => ws.filter((w) => w.id !== word.id))
+      if (openId === word.id) setOpenId(null)
     } catch (e) {
       setError(e.message)
     }
@@ -61,10 +61,10 @@ export default function App() {
       <div>
         {words.map((word) => (
           <WordRow
-            key={word.uuid}
+            key={word.id}
             word={word}
-            open={openId === word.uuid}
-            onToggle={() => setOpenId(openId === word.uuid ? null : word.uuid)}
+            open={openId === word.id}
+            onToggle={() => setOpenId(openId === word.id ? null : word.id)}
             onEdit={() => setModal({ word })}
             onDelete={() => handleDelete(word)}
           />
