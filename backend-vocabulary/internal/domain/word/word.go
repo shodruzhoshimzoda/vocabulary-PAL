@@ -19,18 +19,18 @@ var (
 )
 
 type Word struct {
-	ID       	uuid.UUID `json:"id"`
-	EN         	string    `json:"en"`
-	RU         	string    `json:"ru"`
-	Info       	string    `json:"info"`
-	CreatedAt 	time.Time `json:"created_at"`
-	UpdatedAt 	time.Time `json:"updated_at"`
+	ID       	uuid.UUID
+	EN         	string   
+	RU         	string   
+	Info       	string    
+	CreatedAt 	time.Time 
+	UpdatedAt 	time.Time 
 }
 
 type WordInput struct {
-	EN   string `json:"en"`
-	RU   string `json:"ru"`
-	Info string `json:"info"`
+	EN   string 
+	RU   string 
+	Info string
 }
 
 type ValidationError struct {
