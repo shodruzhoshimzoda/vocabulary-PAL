@@ -37,7 +37,7 @@ func toWordResponse(w domain_word.Word) WordResponse {
 }
 
 func toWordResponses(words []domain_word.Word) []WordResponse {
-	wordList := make([]WordResponse, len(words))
+	wordList := make([]WordResponse,0, len(words))
 
 	for _, word := range words {
 		wordList = append(wordList, toWordResponse(word))
