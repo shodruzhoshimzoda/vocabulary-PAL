@@ -90,7 +90,7 @@ func (r *WordRepo) Get(ctx context.Context, id uuid.UUID) (domain_word.Word, err
 	word, err := scanWord(r.pool.QueryRow(ctx, query,id))
 	if err != nil {
 
-		if err := pgx.ErrNoRows; err != nil {
+		if errors.Is(err, pgx.ErrNoRows){
 			return domain_word.Word{}, domain_word.ErrNotFound
 		}
 		return domain_word.Word{}, err
