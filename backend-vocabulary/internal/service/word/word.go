@@ -4,17 +4,16 @@ import (
 	"context"
 
 	"github.com/google/uuid"
-	domain "github.com/shodruzhoshimzoda/vocabulary/internal/domain/word"
 	domain_word "github.com/shodruzhoshimzoda/vocabulary/internal/domain/word"
 )
 
 // The DB layer must meet the needs of the service layer handlers.
 type WordRespository interface {
-	Create(ctx context.Context, in domain.WordInput) (domain.Word, error)
-	List(ctx context.Context) ([]domain.Word, error)
-	Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain.Word, error)
+	Create(ctx context.Context, in domain_word.WordInput) (domain_word.Word, error)
+	List(ctx context.Context) ([]domain_word.Word, error)
+	Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain_word.Word, error)
 	Delete(ctx context.Context, id uuid.UUID) error
-	Get(ctx context.Context, id uuid.UUID) (domain.Word, error)
+	Get(ctx context.Context, id uuid.UUID) (domain_word.Word, error)
 }
 
 type WordService struct {
@@ -29,14 +28,14 @@ func NewWordService(repo WordRespository) *WordService {
 
 // Create - create word service
 func (w *WordService) Create(ctx context.Context, en, ru, info string) (domain_word.Word, error) {
-	word, err := domain.NewWordInput(en, ru, info)
+	word, err := domain_word.NewWordInput(en, ru, info)
 	if err != nil {
-		return domain.Word{}, err
+		return domain_word.Word{}, err
 	}
 	return w.repo.Create(ctx, word)
 }
 
-func (w *WordService) Get(ctx context.Context, id uuid.UUID) (domain.Word, error) {
+func (w *WordService) Get(ctx context.Context, id uuid.UUID) (domain_word.Word, error) {
 	word, err := w.repo.Get(ctx, id)
 	if err != nil {
 		return domain_word.Word{}, err
@@ -51,9 +50,15 @@ func (w *WordService) List(ctx context.Context) ([]domain_word.Word, error) {
 }
 
 // Update specific word in the list
-func (w *WordService) Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain.Word, error) {
+func (w *WordService) Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain_word.Word, error) {
 
-	return w.repo.Update(ctx, id, en, ru, info)
+	word, err := domain_word.NewWordInput(en, ru, info)
+	if err != nil {
+		return domain_word.Word{}, err
+	}
+
+
+	return w.repo.Update(ctx, id, word.EN, word.RU, word.Info)
 
 }
 
