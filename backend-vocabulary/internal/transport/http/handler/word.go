@@ -40,7 +40,7 @@ func (h *WordHandler) Get(c *gin.Context) {
 		h.fail(c, err)
 		return
 	}
-	c.JSON(200, word)
+	c.JSON(200, toWordResponse(word))
 }
 
 func (h *WordHandler) List(c *gin.Context) {
@@ -52,7 +52,7 @@ func (h *WordHandler) List(c *gin.Context) {
 	if words == nil {
 		words = []domain.Word{}
 	}
-	c.JSON(http.StatusOK, words)
+	c.JSON(http.StatusOK, toWordResponses(words))
 }
 
 func (h *WordHandler) Create(c *gin.Context) {
@@ -65,7 +65,7 @@ func (h *WordHandler) Create(c *gin.Context) {
 		h.fail(c, err)
 		return
 	}
-	c.JSON(http.StatusCreated, word)
+	c.JSON(http.StatusCreated, toWordResponse(word))
 }
 
 func (h *WordHandler) Update(c *gin.Context) {
@@ -82,7 +82,7 @@ func (h *WordHandler) Update(c *gin.Context) {
 		h.fail(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, word)
+	c.JSON(http.StatusOK, toWordResponse(word))
 }
 
 func (h *WordHandler) Delete(c *gin.Context) {
