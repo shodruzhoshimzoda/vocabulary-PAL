@@ -14,6 +14,8 @@ type WordRespository interface {
 	Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain_word.Word, error)
 	Delete(ctx context.Context, id uuid.UUID) error
 	Get(ctx context.Context, id uuid.UUID) (domain_word.Word, error)
+	SetFavorite(ctx context.Context, id uuid.UUID, isFavorite bool) (domain_word.Word, error)
+	
 }
 
 type WordService struct {
@@ -64,4 +66,9 @@ func (w *WordService) Update(ctx context.Context, id uuid.UUID, en, ru, info str
 
 func (w *WordService) Delete(ctx context.Context, id uuid.UUID) error {
 	return w.repo.Delete(ctx, id)
+}
+
+
+func (w *WordService) SetFavorite(ctx context.Context, id uuid.UUID, isFavorite bool) (domain_word.Word, error) {
+	return w.repo.SetFavorite(ctx, id, isFavorite)
 }

@@ -18,6 +18,7 @@ type WordService interface {
 	Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain.Word, error)
 	Delete(ctx context.Context, id uuid.UUID) error
 	Get(ctx context.Context, id uuid.UUID)						(domain.Word, error)
+	SetFavorite(ctx context.Context, id uuid.UUID, isFavorite bool) (domain.Word, error)
 }
 
 type WordHandler struct {
@@ -56,11 +57,11 @@ func (h *WordHandler) List(c *gin.Context) {
 }
 
 func (h *WordHandler) Create(c *gin.Context) {
-	var in domain.WordInput
-	if !bindJSON(c, &in) {
+	var wordInput WordRequest
+	if !bindJSON(c, &wordInput) {
 		return
 	}
-	word, err := h.words.Create(c.Request.Context(), in.EN, in.RU, in.Info)
+	word, err := h.words.Create(c.Request.Context(), wordInput.EN, wordInput.RU, wordInput.Info)
 	if err != nil {
 		h.fail(c, err)
 		return
@@ -73,11 +74,11 @@ func (h *WordHandler) Update(c *gin.Context) {
 	if !ok {
 		return
 	}
-	var in domain.WordInput
-	if !bindJSON(c, &in) {
+	var wordInput WordRequest
+	if !bindJSON(c, &wordInput) {
 		return
 	}
-	word, err := h.words.Update(c.Request.Context(), id, in.EN, in.RU, in.Info)
+	word, err := h.words.Update(c.Request.Context(), id, wordInput.EN, wordInput.RU, wordInput.Info)
 	if err != nil {
 		h.fail(c, err)
 		return
@@ -134,4 +135,26 @@ func (h *WordHandler) fail(c *gin.Context, err error) {
 
 func errorJSON(c *gin.Context, status int, code, message string) {
 	c.JSON(status, gin.H{"error": gin.H{"code": code, "message": message}})
+}
+
+// handler for making the word favo
+func (h *WordHandler) SetFavorite(c *gin.Context) {
+	id, ok := parseID(c)
+	if !ok {
+		return
+	}
+	var in FavoriteRequest
+	if !bindJSON(c, &in) {
+		return
+	}
+	if in.IsFavorite == nil {
+		errorJSON(c, http.StatusBadRequest, "bad_json", "is_favorite is required")
+		return
+	}
+	word, err := h.words.SetFavorite(c.Request.Context(), id, *in.IsFavorite)
+	if err != nil {
+		h.fail(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, toWordResponse(word))
 }

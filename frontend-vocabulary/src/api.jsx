@@ -32,3 +32,6 @@ export const updateWord = (id, word) =>
 
 export const deleteWord = (id) =>
   request(`/api/words/${id}`, { method: 'DELETE' })
+
+export const setFavorite = (id, isFavorite) =>
+  request(`/api/words/${id}/favorite`, { method: 'PUT', body: JSON.stringify({ is_favorite: isFavorite }) })

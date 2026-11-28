@@ -10,13 +10,9 @@ import (
 	domain_word "github.com/shodruzhoshimzoda/vocabulary/internal/domain/word"
 )
 
-
-
-
 type WordRepo struct {
 	pool *pgxpool.Pool
 }
-
 
 func NewWordRepo(pool *pgxpool.Pool) *WordRepo {
 	return &WordRepo{
@@ -24,17 +20,16 @@ func NewWordRepo(pool *pgxpool.Pool) *WordRepo {
 	}
 }
 
-const wordColumns = `id, en, ru, info, created_at, updated_at`
+const wordColumns = `id, en, ru, info, is_favorite, created_at, updated_at`
 
 func scanWord(row pgx.Row) (domain_word.Word, error) {
 
 	var word domain_word.Word
 
-	err := row.Scan(&word.ID, &word.EN, &word.RU, &word.Info, &word.CreatedAt, &word.UpdatedAt)
+	err := row.Scan(&word.ID, &word.EN, &word.RU, &word.Info, &word.IsFavorite, &word.CreatedAt, &word.UpdatedAt)
 
 	return word, err
 }
-
 
 func (r *WordRepo) Create(ctx context.Context, in domain_word.WordInput) (domain_word.Word, error) {
 	return scanWord(r.pool.QueryRow(ctx,
@@ -44,7 +39,7 @@ func (r *WordRepo) Create(ctx context.Context, in domain_word.WordInput) (domain
 }
 
 func (r *WordRepo) List(ctx context.Context) ([]domain_word.Word, error) {
-	rows, err := r.pool.Query(ctx, `SELECT `+wordColumns+` FROM words ORDER BY created_at, id`)
+	rows, err := r.pool.Query(ctx, `SELECT `+wordColumns+` FROM words ORDER BY created_at DESC, id DESC`)
 	if err != nil {
 		return nil, err
 	}
@@ -85,18 +80,29 @@ func (r *WordRepo) Delete(ctx context.Context, id uuid.UUID) error {
 
 func (r *WordRepo) Get(ctx context.Context, id uuid.UUID) (domain_word.Word, error) {
 
-	query := `SELECT `+ wordColumns + " FROM words WHERE id = $1"
+	query := `SELECT ` + wordColumns + " FROM words WHERE id = $1"
 
-	word, err := scanWord(r.pool.QueryRow(ctx, query,id))
+	word, err := scanWord(r.pool.QueryRow(ctx, query, id))
 	if err != nil {
 
-		if errors.Is(err, pgx.ErrNoRows){
+		if errors.Is(err, pgx.ErrNoRows) {
 			return domain_word.Word{}, domain_word.ErrNotFound
 		}
 		return domain_word.Word{}, err
 	}
 
 	return word, err
-	
+
 }
 
+// Make the word favorite
+func (r *WordRepo) SetFavorite(ctx context.Context, id uuid.UUID, isFavorite bool) (domain_word.Word, error) {
+	word, err := scanWord(r.pool.QueryRow(ctx,
+		`UPDATE words SET is_favorite = $2, updated_at = now() WHERE id = $1 RETURNING `+wordColumns,
+		id, isFavorite,
+	))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain_word.Word{}, domain_word.ErrNotFound
+	}
+	return word, err
+}

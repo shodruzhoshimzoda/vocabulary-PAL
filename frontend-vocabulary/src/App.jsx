@@ -1,90 +1,54 @@
-import { useEffect, useState } from 'react'
-import { listWords, createWord, updateWord, deleteWord } from './api'
-import WordRow from './components/WordRow'
-import WordModal from './components/WordModal'
+import { useState } from 'react'
+import { useWords } from './hooks/useWords'
+import Sidebar from './components/Sidebar'
+import VocabularyPage from './pages/VocabularyPage'
+import FlashcardsPage from './pages/FlashcardsPage'
+import PlaceholderPage from './pages/PlaceholderPage'
+
+const PAGES = [
+  { id: 'vocabulary', title: 'Vocabulary' },
+  { id: 'flashcards', title: 'Flashcards' },
+  { id: 'quiz', title: 'Quiz', description: 'Скоро: тест — выбери правильный перевод из 4 вариантов.' },
+  { id: 'ai', title: 'AI Explain', badge: 'NEW', description: 'Скоро: AI объяснит любое слово, придумает пример и синонимы — как во вкладке i.' },
+   { id: 'favorites', title: 'Favorites' },
+  { id: 'settings', title: 'Settings', description: 'Скоро: язык интерфейса, тёмная/светлая тема, количество слов в день.' },
+]
 
 export default function App() {
-  const [words, setWords] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [openId, setOpenId] = useState(null)
-  const [modal, setModal] = useState(null) // null | { word: Word | null }
+  const wordsState = useWords()
+  const [pageId, setPageId] = useState('vocabulary')
+  const [menuOpen, setMenuOpen] = useState(false)
 
-  useEffect(() => {
-    listWords()
-      .then(setWords)
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false))
-  }, [])
+  const page = PAGES.find((p) => p.id === pageId)
 
-  async function handleSave(data) {
-    if (modal.word) {
-      const updated = await updateWord(modal.word.id, data)
-      setWords((ws) => ws.map((w) => (w.id === updated.id ? updated : w)))
-    } else {
-      const created = await createWord(data)
-      setWords((ws) => [...ws, created])
-    }
-    setModal(null)
-  }
-
-  async function handleDelete(word) {
-    if (!window.confirm(`Удалить "${word.en} - ${word.ru}"?`)) return
-    try {
-      await deleteWord(word.id)
-      setWords((ws) => ws.filter((w) => w.id !== word.id))
-      if (openId === word.id) setOpenId(null)
-    } catch (e) {
-      setError(e.message)
-    }
+  function goTo(id) {
+    setPageId(id)
+    setMenuOpen(false)
   }
 
   return (
     <div className="app">
       <header>
-        <h1>Vocabulary</h1>
+        <div className="left">
+          <button className="menu-btn" onClick={() => setMenuOpen(true)} aria-label="Menu">≡</button>
+          <h1>{page.title}</h1>
+        </div>
       </header>
 
-      <div className="head">
-        <span>ENGLISH</span>
-        <span></span>
-        <span>RUSSIAN</span>
-        <span></span>
-      </div>
-
-      {loading && <div className="status">Загрузка…</div>}
-      {error && <div className="status error">{error}</div>}
-      {!loading && !error && words.length === 0 && (
-        <div className="status">Пока нет слов. Нажми Add +</div>
+      {pageId === 'vocabulary' && <VocabularyPage {...wordsState} />}
+      {pageId === 'favorites' && <VocabularyPage {...wordsState} favoritesOnly />}
+      {pageId === 'flashcards' && (
+        <FlashcardsPage words={wordsState.words} loading={wordsState.loading} error={wordsState.error} />
       )}
+      {page.description && <PlaceholderPage title={page.title} description={page.description} />}
 
-      <div>
-        {words.map((word) => (
-          <WordRow
-            key={word.id}
-            word={word}
-            open={openId === word.id}
-            onToggle={() => setOpenId(openId === word.id ? null : word.id)}
-            onEdit={() => setModal({ word })}
-            onDelete={() => handleDelete(word)}
-          />
-        ))}
-      </div>
-
-      <footer>
-        <span>Tap any word to hear pronunciation • <b>{words.length} words</b></span>
-        <button className="btn add" onClick={() => setModal({ word: null })}>
-          Add &nbsp;+
-        </button>
-      </footer>
-
-      {modal && (
-        <WordModal
-          word={modal.word}
-          onSave={handleSave}
-          onClose={() => setModal(null)}
-        />
-      )}
+      <Sidebar
+        open={menuOpen}
+        pages={PAGES}
+        activeId={pageId}
+        onSelect={goTo}
+        onClose={() => setMenuOpen(false)}
+      />
     </div>
   )
 }
