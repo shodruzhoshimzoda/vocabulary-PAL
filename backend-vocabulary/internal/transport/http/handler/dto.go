@@ -20,6 +20,7 @@ type WordResponse struct {
 	EN 			string 			`json:"en"`
 	RU 			string 			`json:"ru"`
 	Info 		string			`json:"info"`
+	IsFavorite 	bool 			`json:"is_favorite"`
 	CreatedAt 	time.Time		`json:"created_at"`
 	UpdatedAt 	time.Time		`json:"updated_at"`
 
@@ -30,6 +31,7 @@ func toWordResponse(w domain_word.Word) WordResponse {
 		ID: w.ID,
 		EN: w.EN,
 		RU: w.RU,
+		IsFavorite: w.IsFavorite,
 		Info: w.Info,
 		CreatedAt: w.CreatedAt,
 		UpdatedAt: w.UpdatedAt,
@@ -44,4 +46,8 @@ func toWordResponses(words []domain_word.Word) []WordResponse {
 	}
 
 	return wordList
+}
+
+type FavoriteRequest struct {
+	IsFavorite *bool `json:"is_favorite"`
 }
