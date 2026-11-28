@@ -69,7 +69,7 @@ export default function FlashcardsPage({ words, loading, error }) {
       </div>
 
       <div className="ctl">
-        <button className="btn cancel" onClick={pronounce}>Произнести</button>
+        <button className="btn cancel" onClick={pronounce}>Pronounce</button>
         <button className="btn cancel" onClick={reshuffle}>Shuffle</button>
       </div>
     </div>
