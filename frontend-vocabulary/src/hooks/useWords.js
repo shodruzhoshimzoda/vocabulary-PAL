@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { listWords, createWord, updateWord, deleteWord } from '../api'
-
+import { listWords, createWord, updateWord, deleteWord, setFavorite } from '../api'
 export function useWords() {
   const [words, setWords] = useState([])
   const [loading, setLoading] = useState(true)
@@ -15,7 +14,7 @@ export function useWords() {
 
   async function addWord(data) {
     const created = await createWord(data)
-    setWords((ws) => [...ws, created])
+    setWords((ws) => [created, ...ws])
   }
 
   async function editWord(id, data) {
@@ -34,5 +33,17 @@ export function useWords() {
     }
   }
 
-  return { words, loading, error, addWord, editWord, removeWord }
+ 
+async function toggleFavorite(word) {
+    try {
+      const updated = await setFavorite(word.id, !word.is_favorite)
+      setWords((ws) => ws.map((w) => (w.id === updated.id ? updated : w)))
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+
+  return { words, loading, error, addWord, editWord, removeWord, toggleFavorite }
 }
+
+

@@ -10,7 +10,7 @@ const PAGES = [
   { id: 'flashcards', title: 'Flashcards' },
   { id: 'quiz', title: 'Quiz', description: 'Скоро: тест — выбери правильный перевод из 4 вариантов.' },
   { id: 'ai', title: 'AI Explain', badge: 'NEW', description: 'Скоро: AI объяснит любое слово, придумает пример и синонимы — как во вкладке i.' },
-  { id: 'favorites', title: 'Favorites', description: 'Скоро: только избранные слова ⭐' },
+   { id: 'favorites', title: 'Favorites' },
   { id: 'settings', title: 'Settings', description: 'Скоро: язык интерфейса, тёмная/светлая тема, количество слов в день.' },
 ]
 
@@ -36,6 +36,7 @@ export default function App() {
       </header>
 
       {pageId === 'vocabulary' && <VocabularyPage {...wordsState} />}
+      {pageId === 'favorites' && <VocabularyPage {...wordsState} favoritesOnly />}
       {pageId === 'flashcards' && (
         <FlashcardsPage words={wordsState.words} loading={wordsState.loading} error={wordsState.error} />
       )}

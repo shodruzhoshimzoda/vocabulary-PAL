@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { speak } from '../speech'
 
 function shuffle(items) {
   const copy = [...items]
@@ -43,10 +42,7 @@ export default function FlashcardsPage({ words, loading, error }) {
 
   const card = deck[Math.min(index, total - 1)]
 
-  function pronounce() {
-    if (flipped) speak(card.ru, 'ru-RU')
-    else speak(card.en, 'en-US')
-  }
+  
 
   function reshuffle() {
     setSeed((s) => s + 1)
@@ -69,7 +65,6 @@ export default function FlashcardsPage({ words, loading, error }) {
       </div>
 
       <div className="ctl">
-        <button className="btn cancel" onClick={pronounce}>Pronounce</button>
         <button className="btn cancel" onClick={reshuffle}>Shuffle</button>
       </div>
     </div>

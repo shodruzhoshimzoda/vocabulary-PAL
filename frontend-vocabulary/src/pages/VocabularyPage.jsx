@@ -2,9 +2,20 @@ import { useState } from 'react'
 import WordRow from '../components/WordRow'
 import WordModal from '../components/WordModal'
 
-export default function VocabularyPage({ words, loading, error, addWord, editWord, removeWord }) {
+export default function VocabularyPage({
+  words,
+  loading,
+  error,
+  addWord,
+  editWord,
+  removeWord,
+  toggleFavorite,
+  favoritesOnly = false,
+}) {
   const [openId, setOpenId] = useState(null)
   const [modal, setModal] = useState(null) // null | { word: Word | null }
+
+  const visible = favoritesOnly ? words.filter((w) => w.is_favorite) : words
 
   async function handleSave(data) {
     if (modal.word) {
@@ -32,17 +43,22 @@ export default function VocabularyPage({ words, loading, error, addWord, editWor
 
       {loading && <div className="status">Загрузка…</div>}
       {error && <div className="status error">{error}</div>}
-      {!loading && !error && words.length === 0 && (
-        <div className="status">Пока нет слов. Нажми Add +</div>
+      {!loading && !error && visible.length === 0 && (
+        <div className="status">
+          {favoritesOnly
+            ? 'Пока нет избранных слов. Отметь слово звездой ★ на странице Vocabulary.'
+            : 'Пока нет слов. Нажми Add +'}
+        </div>
       )}
 
       <div>
-        {words.map((word) => (
+        {visible.map((word) => (
           <WordRow
             key={word.id}
             word={word}
             open={openId === word.id}
             onToggle={() => setOpenId(openId === word.id ? null : word.id)}
+            onFavorite={() => toggleFavorite(word)}
             onEdit={() => setModal({ word })}
             onDelete={() => handleDelete(word)}
           />
@@ -50,10 +66,12 @@ export default function VocabularyPage({ words, loading, error, addWord, editWor
       </div>
 
       <footer>
-        <span>Tap any word to hear pronunciation • <b>{words.length} words</b></span>
-        <button className="btn add" onClick={() => setModal({ word: null })}>
-          Add &nbsp;+
-        </button>
+        <b>{visible.length} {favoritesOnly ? 'favorites' : 'words'}</b>
+        {!favoritesOnly && (
+          <button className="btn add" onClick={() => setModal({ word: null })}>
+            Add &nbsp;+
+          </button>
+        )}
       </footer>
 
       {modal && (
