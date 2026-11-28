@@ -22,6 +22,7 @@ func NewRouter(h *WordHandler, log *slog.Logger, corsOrigin string) *gin.Engine 
 		api.GET("/words/:id",h.Get)
 		api.POST("/words", h.Create)
 		api.PUT("/words/:id", h.Update)
+		api.PUT("/words/:id/favorite", h.SetFavorite)
 		api.DELETE("/words/:id", h.Delete)
 	}
 	return r
