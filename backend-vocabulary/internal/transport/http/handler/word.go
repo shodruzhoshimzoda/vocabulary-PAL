@@ -56,11 +56,11 @@ func (h *WordHandler) List(c *gin.Context) {
 }
 
 func (h *WordHandler) Create(c *gin.Context) {
-	var in domain.WordInput
-	if !bindJSON(c, &in) {
+	var wordInput WordRequest
+	if !bindJSON(c, &wordInput) {
 		return
 	}
-	word, err := h.words.Create(c.Request.Context(), in.EN, in.RU, in.Info)
+	word, err := h.words.Create(c.Request.Context(), wordInput.EN, wordInput.RU, wordInput.Info)
 	if err != nil {
 		h.fail(c, err)
 		return
@@ -73,11 +73,11 @@ func (h *WordHandler) Update(c *gin.Context) {
 	if !ok {
 		return
 	}
-	var in domain.WordInput
-	if !bindJSON(c, &in) {
+	var wordInput WordRequest
+	if !bindJSON(c, &wordInput) {
 		return
 	}
-	word, err := h.words.Update(c.Request.Context(), id, in.EN, in.RU, in.Info)
+	word, err := h.words.Update(c.Request.Context(), id, wordInput.EN, wordInput.RU, wordInput.Info)
 	if err != nil {
 		h.fail(c, err)
 		return
