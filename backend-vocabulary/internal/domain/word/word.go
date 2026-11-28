@@ -22,7 +22,8 @@ type Word struct {
 	ID       	uuid.UUID
 	EN         	string   
 	RU         	string   
-	Info       	string    
+	Info       	string
+	IsFavorite	bool
 	CreatedAt 	time.Time 
 	UpdatedAt 	time.Time 
 }
