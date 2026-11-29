@@ -8,7 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func NewRouter(h *WordHandler, log *slog.Logger, corsOrigin string) *gin.Engine {
+func NewRouter(h *WordHandler, explain *ExplainHandler, log *slog.Logger, corsOrigin string) *gin.Engine {
 	r := gin.New()
 	r.Use(gin.Recovery(), requestLogger(log), cors(corsOrigin))
 
@@ -24,6 +24,7 @@ func NewRouter(h *WordHandler, log *slog.Logger, corsOrigin string) *gin.Engine 
 		api.PUT("/words/:id", h.Update)
 		api.PUT("/words/:id/favorite", h.SetFavorite)
 		api.DELETE("/words/:id", h.Delete)
+		api.POST("/ai/explain", explain.Explain)
 	}
 	return r
 }
