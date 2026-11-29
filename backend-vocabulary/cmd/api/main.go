@@ -14,6 +14,8 @@ import (
 	"github.com/shodruzhoshimzoda/vocabulary/internal/repository/postgres"
 	service "github.com/shodruzhoshimzoda/vocabulary/internal/service/word"
 	"github.com/shodruzhoshimzoda/vocabulary/internal/transport/http/handler"
+	"github.com/shodruzhoshimzoda/vocabulary/internal/ai/gemini"
+	"github.com/shodruzhoshimzoda/vocabulary/internal/service/explain"
 )
 
 
@@ -52,15 +54,18 @@ func run(log *slog.Logger) error {
 	wordSevice := service.NewWordService(wordRepo)
 	wordHandler := handler.NewWordHandler(wordSevice, log)
 
+	geminiClient := gemini.NewClient(cfg.GeminiAPIKey, cfg.GeminiModel, cfg.GeminiBaseURL)
+	explainService := explain.NewService(geminiClient)
+	explainHandler := handler.NewExplainHandler(explainService, log)
 
-	router := handler.NewRouter(wordHandler, log, cfg.CORSOrigin)
+	router := handler.NewRouter(wordHandler, explainHandler, log, cfg.CORSOrigin)
 
 	srv := &http.Server{
 		Addr: cfg.HttpAddr,
 		Handler: router,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout: 10 * time.Second,
-		WriteTimeout: 10 * time.Second,
+		WriteTimeout: 30 * time.Second,
 		IdleTimeout: 60 *time.Second,
 	}
 
