@@ -8,7 +8,7 @@ import (
 )
 
 // The DB layer must meet the needs of the service layer handlers.
-type WordRespository interface {
+type WordRepository interface {
 	Create(ctx context.Context, in domain_word.WordInput) (domain_word.Word, error)
 	List(ctx context.Context) ([]domain_word.Word, error)
 	Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain_word.Word, error)
@@ -19,10 +19,10 @@ type WordRespository interface {
 }
 
 type WordService struct {
-	repo WordRespository
+	repo WordRepository
 }
 
-func NewWordService(repo WordRespository) *WordService {
+func NewWordService(repo WordRepository) *WordService {
 	return &WordService{
 		repo: repo,
 	}

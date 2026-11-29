@@ -6,7 +6,7 @@ import FlashcardsPage from './pages/FlashcardsPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 
 const PAGES = [
-  { id: 'vocabulary', title: 'Vocabulary' },
+  { id: 'vocabulary', title: 'Vocabulary-PAL' },
   { id: 'flashcards', title: 'Flashcards' },
   { id: 'quiz', title: 'Quiz', description: 'Скоро: тест — выбери правильный перевод из 4 вариантов.' },
   { id: 'ai', title: 'AI Explain', badge: 'NEW', description: 'Скоро: AI объяснит любое слово, придумает пример и синонимы — как во вкладке i.' },
@@ -31,6 +31,7 @@ export default function App() {
       <header>
         <div className="left">
           <button className="menu-btn" onClick={() => setMenuOpen(true)} aria-label="Menu">≡</button>
+          <img className="logo" src="/favicon.svg" alt="vocabulary-PAL" />
           <h1>{page.title}</h1>
         </div>
       </header>
