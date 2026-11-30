@@ -1,3 +1,5 @@
+import { Info, Pencil, Star, Trash2 } from 'lucide-react'
+
 function lineClass(line, index) {
   if (index === 0) return ''
   return line.startsWith('Example:') ? 'example' : 'meta'
@@ -8,18 +10,26 @@ export default function WordRow({ word, open, onToggle, onFavorite, onEdit, onDe
 
   return (
     <div className={`row ${open ? 'open' : ''}`}>
-        <div className="word en">
-          {word.en}
-          {word.level && <span className="level">{word.level}</span>}
+      <div className="word en">
+        {word.en}
+        {word.level && <span className="level">{word.level}</span>}
       </div>
       <div className="divider" />
       <div className="word ru">{word.ru}</div>
 
       <div className="actions">
-        <button className={`star ${word.is_favorite ? 'on' : ''}`} onClick={onFavorite} aria-label="Favorite">★</button>
-        <button className={`info ${open ? 'active' : ''}`} onClick={onToggle}>i</button>
-        <button className="edit" onClick={onEdit}>Edit</button>
-        <button className="del" onClick={onDelete}>×</button>
+        <button className={`icon-btn star ${word.is_favorite ? 'on' : ''}`} onClick={onFavorite} aria-label="Favorite" title="Favorite">
+          <Star size={17} fill={word.is_favorite ? 'currentColor' : 'none'} />
+        </button>
+        <button className={`icon-btn info ${open ? 'active' : ''}`} onClick={onToggle} aria-label="Explanation" title="Explanation">
+          <Info size={17} />
+        </button>
+        <button className="icon-btn edit" onClick={onEdit} aria-label="Edit" title="Edit">
+          <Pencil size={16} />
+        </button>
+        <button className="icon-btn del" onClick={onDelete} aria-label="Delete" title="Delete">
+          <Trash2 size={16} />
+        </button>
       </div>
 
       <div className={`detail ${open ? 'open' : ''}`}>

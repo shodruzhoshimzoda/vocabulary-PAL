@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar'
 import VocabularyPage from './pages/VocabularyPage'
 import FlashcardsPage from './pages/FlashcardsPage'
 import PlaceholderPage from './pages/PlaceholderPage'
+import { Menu } from 'lucide-react'
 
 const PAGES = [
   { id: 'vocabulary', title: 'Vocabulary-PAL' },
@@ -30,12 +31,16 @@ export default function App() {
     <div className="app">
       <header>
         <div className="left">
-          <button className="menu-btn" onClick={() => setMenuOpen(true)} aria-label="Menu">≡</button>
-          <img className="logo" src="/favicon.svg" alt="vocabulary-PAL" />
-          <h1>{page.title}</h1>
+          <button className="menu-btn" onClick={() => setMenuOpen(true)} aria-label="Menu">
+            <Menu size={28} />
+          </button>
+          <div className="brand" role="img" aria-label="vocabulary-PAL">
+            <img src="/favicon.svg" alt="" />
+            <span className="brand-text" aria-hidden="true">ocabulary<b>-PAL</b></span>
+          </div>
         </div>
+        <h1 className="page-title">{page.title}</h1>
       </header>
-
       {pageId === 'vocabulary' && <VocabularyPage {...wordsState} />}
       {pageId === 'favorites' && <VocabularyPage {...wordsState} favoritesOnly />}
       {pageId === 'flashcards' && (

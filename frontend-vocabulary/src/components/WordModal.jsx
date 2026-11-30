@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { explainWord } from '../api'
+import { Sparkles } from 'lucide-react'
 
 const MESSAGES = {
   required: 'Обязательное поле',
@@ -91,7 +92,11 @@ export default function WordModal({ word, onSave, onClose }) {
         {fieldError('ru')}
 
         <button className="btn ai" type="button" onClick={generate} disabled={generating || saving}>
-          {generating ? 'Generating…' : 'Generate with AI'}
+                    {generating ? 'Generating…' : (
+            <>
+              <Sparkles size={18} /> Generate with AI
+            </>
+          )}
         </button>
 
         <select

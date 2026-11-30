@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { X } from 'lucide-react'
 
 export default function Sidebar({ open, pages, activeId, onSelect, onClose }) {
   useEffect(() => {
@@ -13,7 +14,9 @@ export default function Sidebar({ open, pages, activeId, onSelect, onClose }) {
       <div className={`overlay ${open ? 'open' : ''}`} onClick={onClose} />
       <aside className={`sidebar ${open ? 'open' : ''}`}>
         <div className="sidebar-head">
-          <button className="close" onClick={onClose}>✕</button>
+            <button className="close" onClick={onClose} aria-label="Close menu">
+              <X size={22} />
+          </button>
           <h2>Menu</h2>
         </div>
 
