@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ChevronLeft, ChevronRight, Shuffle } from 'lucide-react'
 
 function shuffle(items) {
   const copy = [...items]
@@ -59,13 +60,19 @@ export default function FlashcardsPage({ words, loading, error }) {
       </button>
 
       <div className="ctl">
-        <button className="btn" onClick={() => move(-1)}>←</button>
+        <button className="btn" onClick={() => move(-1)} aria-label="Previous">
+          <ChevronLeft size={20} />
+        </button>
         <span>{Math.min(index, total - 1) + 1} / {total}</span>
-        <button className="btn" onClick={() => move(1)}>→</button>
+        <button className="btn" onClick={() => move(1)} aria-label="Next">
+          <ChevronRight size={20} />
+        </button>
       </div>
 
       <div className="ctl">
-        <button className="btn cancel" onClick={reshuffle}>Shuffle</button>
+               <button className="btn cancel" onClick={reshuffle}>
+          <Shuffle size={18} /> Shuffle
+        </button>
       </div>
     </div>
   )

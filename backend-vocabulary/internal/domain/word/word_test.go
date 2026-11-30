@@ -23,7 +23,7 @@ func TestNewWordInput(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			in, err := domain.NewWordInput(tt.en, tt.ru, tt.info)
+			in, err := domain.NewWordInput(tt.en, tt.ru, tt.info, "")
 			if len(tt.wantFields) == 0 {
 				if err != nil {
 					t.Fatalf("unexpected error: %v", err)

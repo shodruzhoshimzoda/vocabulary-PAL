@@ -13,9 +13,10 @@ import (
 )
 
 type WordService interface {
-	Create(ctx context.Context, en, ru, info string) (domain.Word, error)
+	Create(ctx context.Context, en, ru, info, level string) (domain.Word, error)
+	Update(ctx context.Context, id uuid.UUID, en, ru, info, level string) (domain.Word, error)
 	List(ctx context.Context) ([]domain.Word, error)
-	Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain.Word, error)
+
 	Delete(ctx context.Context, id uuid.UUID) error
 	Get(ctx context.Context, id uuid.UUID)						(domain.Word, error)
 	SetFavorite(ctx context.Context, id uuid.UUID, isFavorite bool) (domain.Word, error)
@@ -61,7 +62,7 @@ func (h *WordHandler) Create(c *gin.Context) {
 	if !bindJSON(c, &wordInput) {
 		return
 	}
-	word, err := h.words.Create(c.Request.Context(), wordInput.EN, wordInput.RU, wordInput.Info)
+	word, err := h.words.Create(c.Request.Context(), wordInput.EN, wordInput.RU, wordInput.Info, wordInput.Level)
 	if err != nil {
 		h.fail(c, err)
 		return
@@ -78,7 +79,7 @@ func (h *WordHandler) Update(c *gin.Context) {
 	if !bindJSON(c, &wordInput) {
 		return
 	}
-	word, err := h.words.Update(c.Request.Context(), id, wordInput.EN, wordInput.RU, wordInput.Info)
+	word, err := h.words.Update(c.Request.Context(), id, wordInput.EN, wordInput.RU, wordInput.Info, wordInput.Level)
 	if err != nil {
 		h.fail(c, err)
 		return

@@ -24,14 +24,16 @@ type Word struct {
 	RU         	string   
 	Info       	string
 	IsFavorite	bool
+	Level 		Level
 	CreatedAt 	time.Time 
 	UpdatedAt 	time.Time 
 }
 
 type WordInput struct {
-	EN   string 
-	RU   string 
-	Info string
+	EN   	string 
+	RU   	string 
+	Info 	string
+	Level	Level
 }
 
 type ValidationError struct {
@@ -42,12 +44,13 @@ func (v *ValidationError) Error() string {
 	return "validation failed"
 }
 
-func NewWordInput(en, ru, info string) (WordInput, error) {
+func NewWordInput(en, ru, info string, level string) (WordInput, error) {
 
 	word := WordInput{
 		EN:   strings.TrimSpace(en),
 		RU:   strings.TrimSpace(ru),
 		Info: strings.TrimSpace(info),
+		Level: Level(strings.ToUpper(strings.TrimSpace(level))),
 	}
 
 	// validate our word
@@ -65,6 +68,10 @@ func NewWordInput(en, ru, info string) (WordInput, error) {
 	validate("en", word.EN, MaxWordLen, true)
 	validate("ru", word.RU, MaxWordLen, true)
 	validate("info", word.Info, MaxInfoLen, false)
+	validate("info", word.Info, MaxInfoLen, false)
+	if word.Level != "" && !word.Level.Valid() {
+		fields["level"] = "invalid"
+	}
 
 	if len(fields) > 0 {
 		return WordInput{}, &ValidationError{Fields: fields}
