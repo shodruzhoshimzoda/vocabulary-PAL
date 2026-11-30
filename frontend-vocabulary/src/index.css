@@ -47,8 +47,7 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .7); display: none; align-items: center; justify-content: center; z-index: 30; }
 .modal.open { display: flex; }
 .card { background: #222; padding: 24px; border-radius: 16px; width: 90%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
-.card input, .card textarea { background: #111; border: 1px solid #444; color: #fff; padding: 12px; border-radius: 10px; font-size: 16px; width: 100%; }
-.card textarea { resize: none; }
+.card input, .card textarea, .card select { background: #111; border: 1px solid #444; color: #fff; padding: 12px; border-radius: 10px; font-size: 16px; width: 100%; }
 .card .invalid { border-color: #dc2626; }
 .field-error { color: #f87171; font-size: 13px; margin-top: -6px; }
 
@@ -97,3 +96,10 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 .fc-word { font-size: 34px; font-weight: 700; word-break: break-word; }
 .fc small { font-size: 12px; color: #aaa; }
 .ctl { display: flex; gap: 16px; align-items: center; justify-content: center; color: #ccc; }
+
+/* ---- AI и уровень слова ---- */
+.level { margin-left: 10px; font-size: 11px; font-weight: 700; color: #2dd4bf; border: 1px solid #0f766e; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+.btn.ai { background: #f59e0b; color: #1a1200; }
+.btn.ai:hover { background: #d98a06; }
+
+.card select { appearance: none; -webkit-appearance: none; cursor: pointer; }
