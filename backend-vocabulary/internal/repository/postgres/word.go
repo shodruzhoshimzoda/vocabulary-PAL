@@ -20,21 +20,21 @@ func NewWordRepo(pool *pgxpool.Pool) *WordRepo {
 	}
 }
 
-const wordColumns = `id, en, ru, info, is_favorite, created_at, updated_at`
+const wordColumns = `id, en, ru, info, level, is_favorite, created_at, updated_at`
 
 func scanWord(row pgx.Row) (domain_word.Word, error) {
 
 	var word domain_word.Word
 
-	err := row.Scan(&word.ID, &word.EN, &word.RU, &word.Info, &word.IsFavorite, &word.CreatedAt, &word.UpdatedAt)
+	err := row.Scan(&word.ID, &word.EN, &word.RU, &word.Info, &word.Level, &word.IsFavorite, &word.CreatedAt, &word.UpdatedAt)
 
 	return word, err
 }
 
 func (r *WordRepo) Create(ctx context.Context, in domain_word.WordInput) (domain_word.Word, error) {
 	return scanWord(r.pool.QueryRow(ctx,
-		`INSERT INTO words (en, ru, info) VALUES ($1, $2, $3) RETURNING `+wordColumns,
-		in.EN, in.RU, in.Info,
+		`INSERT INTO words (en, ru, info, level) VALUES ($1, $2, $3, $4) RETURNING `+wordColumns,
+		in.EN, in.RU, in.Info, in.Level,
 	))
 }
 
@@ -56,10 +56,10 @@ func (r *WordRepo) List(ctx context.Context) ([]domain_word.Word, error) {
 	return words, rows.Err()
 }
 
-func (r *WordRepo) Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain_word.Word, error) {
+func (r *WordRepo) Update(ctx context.Context, id uuid.UUID, in domain_word.WordInput) (domain_word.Word, error) {
 	w, err := scanWord(r.pool.QueryRow(ctx,
-		`UPDATE words SET en = $2, ru = $3, info = $4, updated_at = now() WHERE id = $1 RETURNING `+wordColumns,
-		id, en, ru, info,
+		`UPDATE words SET en = $2, ru = $3, info = $4, level = $5, updated_at = now() WHERE id = $1 RETURNING `+wordColumns,
+		id, in.EN, in.RU, in.Info, in.Level,
 	))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain_word.Word{}, domain_word.ErrNotFound
