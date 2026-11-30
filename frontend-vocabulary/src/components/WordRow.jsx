@@ -8,7 +8,10 @@ export default function WordRow({ word, open, onToggle, onFavorite, onEdit, onDe
 
   return (
     <div className={`row ${open ? 'open' : ''}`}>
-      <div className="word en">{word.en}</div>
+        <div className="word en">
+          {word.en}
+          {word.level && <span className="level">{word.level}</span>}
+      </div>
       <div className="divider" />
       <div className="word ru">{word.ru}</div>
 
