@@ -11,7 +11,7 @@ import (
 type WordRepository interface {
 	Create(ctx context.Context, in domain_word.WordInput) (domain_word.Word, error)
 	List(ctx context.Context) ([]domain_word.Word, error)
-	Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain_word.Word, error)
+	Update(ctx context.Context, id uuid.UUID, in domain_word.WordInput) (domain_word.Word, error)
 	Delete(ctx context.Context, id uuid.UUID) error
 	Get(ctx context.Context, id uuid.UUID) (domain_word.Word, error)
 	SetFavorite(ctx context.Context, id uuid.UUID, isFavorite bool) (domain_word.Word, error)
@@ -29,8 +29,8 @@ func NewWordService(repo WordRepository) *WordService {
 }
 
 // Create - create word service
-func (w *WordService) Create(ctx context.Context, en, ru, info string) (domain_word.Word, error) {
-	word, err := domain_word.NewWordInput(en, ru, info)
+func (w *WordService) Create(ctx context.Context, en, ru, info, level string) (domain_word.Word, error) {
+	word, err := domain_word.NewWordInput(en, ru, info, level)
 	if err != nil {
 		return domain_word.Word{}, err
 	}
@@ -52,17 +52,16 @@ func (w *WordService) List(ctx context.Context) ([]domain_word.Word, error) {
 }
 
 // Update specific word in the list
-func (w *WordService) Update(ctx context.Context, id uuid.UUID, en, ru, info string) (domain_word.Word, error) {
+func (w *WordService) Update(ctx context.Context, id uuid.UUID, en, ru, info, level string) (domain_word.Word, error) {
 
-	word, err := domain_word.NewWordInput(en, ru, info)
+	word, err := domain_word.NewWordInput(en, ru, info, level)
 	if err != nil {
 		return domain_word.Word{}, err
 	}
 
-
-	return w.repo.Update(ctx, id, word.EN, word.RU, word.Info)
-
+	return w.repo.Update(ctx, id, word)
 }
+
 
 func (w *WordService) Delete(ctx context.Context, id uuid.UUID) error {
 	return w.repo.Delete(ctx, id)
