@@ -5,16 +5,16 @@ import VocabularyPage from './pages/VocabularyPage'
 import FlashcardsPage from './pages/FlashcardsPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import { Menu } from 'lucide-react'
+import QuizPage from './pages/QuizPage'
+
 
 const PAGES = [
   { id: 'vocabulary', title: 'Vocabulary-PAL' },
   { id: 'flashcards', title: 'Flashcards' },
-  { id: 'quiz', title: 'Quiz', description: 'Скоро: тест — выбери правильный перевод из 4 вариантов.' },
-  { id: 'ai', title: 'AI Explain', badge: 'NEW', description: 'Скоро: AI объяснит любое слово, придумает пример и синонимы — как во вкладке i.' },
-   { id: 'favorites', title: 'Favorites' },
+  { id: 'quiz', title: 'Quiz' },
+  { id: 'favorites', title: 'Favorites' },
   { id: 'settings', title: 'Settings', description: 'Скоро: язык интерфейса, тёмная/светлая тема, количество слов в день.' },
 ]
-
 export default function App() {
   const wordsState = useWords()
   const [pageId, setPageId] = useState('vocabulary')
@@ -42,6 +42,9 @@ export default function App() {
         <h1 className="page-title">{page.title}</h1>
       </header>
       {pageId === 'vocabulary' && <VocabularyPage {...wordsState} />}
+      {pageId === 'quiz' && (
+        <QuizPage words={wordsState.words} loading={wordsState.loading} error={wordsState.error} />
+      )}
       {pageId === 'favorites' && <VocabularyPage {...wordsState} favoritesOnly />}
       {pageId === 'flashcards' && (
         <FlashcardsPage words={wordsState.words} loading={wordsState.loading} error={wordsState.error} />
