@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { explainWord } from '../api'
 import { Sparkles } from 'lucide-react'
+import { formatInfo } from '../utils/formatInfo'
 
 const MESSAGES = {
   required: 'Обязательное поле',
@@ -10,11 +11,6 @@ const MESSAGES = {
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 
-// Собирает текст для поля Info в формате, который раскрашивает WordRow:
-// первая строка - объяснение, затем строки "Example: ..."
-function formatInfo({ explanation, examples }) {
-  return [explanation, ...examples.map((e) => `Example: ${e}`)].join('\n')
-}
 
 export default function WordModal({ word, onSave, onClose }) {
   const [en, setEn] = useState(word?.en ?? '')

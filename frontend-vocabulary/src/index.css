@@ -148,3 +148,23 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 .option.correct { background: #14532d; border-color: #22c55e; }
 .option.wrong { background: #7f1d1d; border-color: #dc2626; }
 .quiz-result { display: flex; flex-direction: column; gap: 12px; color: #bbb; line-height: 1.5; }
+
+/* ---- AI Explain ---- */
+.ai-page { padding: 24px 32px 32px; max-width: 820px; }
+.ai-form { display: flex; gap: 12px; }
+.ai-form input { flex: 1; min-width: 0; background: #111; border: 1px solid #444; color: #fff; padding: 14px; border-radius: 10px; font-size: 16px; }
+.ai-error { margin-top: 16px; color: #f87171; }
+.ai-card { margin-top: 24px; background: #2a2a2a; border: 1px solid #444; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 18px; }
+.ai-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ai-word { font-size: 28px; }
+.ai-translation { color: #e5e5e5; font-style: italic; margin-top: 4px; }
+.ai-card .level { font-size: 13px; padding: 3px 10px; margin-left: 0; }
+.ai-dict { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; font-size: 14px; }
+.ai-dict.yes { justify-content: flex-start; background: rgba(15, 118, 110, .25); border: 1px solid #0f766e; color: #2dd4bf; }
+.ai-dict.no { background: #222; border: 1px solid #444; color: #ccc; }
+.ai-dict .btn { padding: 8px 16px; font-size: 14px; }
+.ai-card h3 { font-size: 13px; color: #f59e0b; margin-bottom: 8px; }
+.ai-card p, .ai-card li { color: #ddd; line-height: 1.55; }
+.ai-card ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.ai-card b { color: #fff; }
+.ai-examples li { font-style: italic; color: #bbb; }
