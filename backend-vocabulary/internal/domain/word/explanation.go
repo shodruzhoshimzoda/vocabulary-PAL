@@ -36,7 +36,7 @@ var (
 	ErrAIBadResponse   = errors.New("ai returned an invalid response")
 )
 
-// ExplainInput - what we ask the AI about.
+// ExplainInput - what we ask the AI about: a word or a phrase, and optionally the learner's own translation.
 type ExplainInput struct {
 	EN string
 	RU string
@@ -61,24 +61,60 @@ func NewExplainInput(en, ru string) (ExplainInput, error) {
 	return in, nil
 }
 
-// Explanation - the AI answer for one word.
-type Explanation struct {
-	Translation string   // translate to russian
-	Explanation string   // explain in russion
-	Examples    []string // some examples in english
-	Level       Level    //  CEFR level
+// Synonym - a synonym with a short Russian note about how it differs.
+type Synonym struct {
+	Word string
+	Note string
 }
 
+// Explanation - the AI answer for a word or phrase.
+type Explanation struct {
+	Headword    string    
+	Translation string    // translate in russian
+	Explanation string    // word explanation in russian
+	Nuances     []string  // nuances in russian
+	Synonyms    []Synonym 
+	Examples    []string  // examples in english
+	Level       Level     // level CEFR
+
+	DictionaryWord *Word // word from vocabulary if its there
+}
+
+// RawExplanation - an unchecked AI answer.
+type RawExplanation struct {
+	Headword    string
+	Translation string
+	Explanation string
+	Nuances     []string
+	Synonyms    []Synonym
+	Examples    []string
+	Level       string
+}
+
+const (
+	maxNuances  = 4
+	maxSynonyms = 5
+	maxExamples = 5
+)
+
 // NewExplanation checks what the AI returned: models sometimes break the format.
-func NewExplanation(translation, explanation string, examples []string, level string) (Explanation, error) {
+func NewExplanation(raw RawExplanation) (Explanation, error) {
 	e := Explanation{
-		Translation: strings.TrimSpace(translation),
-		Explanation: strings.TrimSpace(explanation),
-		Level:       Level(strings.ToUpper(strings.TrimSpace(level))),
+		Headword:    strings.TrimSpace(raw.Headword),
+		Translation: strings.TrimSpace(raw.Translation),
+		Explanation: strings.TrimSpace(raw.Explanation),
+		Nuances:     cleanStrings(raw.Nuances, maxNuances),
+		Examples:    cleanStrings(raw.Examples, maxExamples),
+		Level:       Level(strings.ToUpper(strings.TrimSpace(raw.Level))),
 	}
-	for _, example := range examples {
-		if example = strings.TrimSpace(example); example != "" {
-			e.Examples = append(e.Examples, example)
+	for _, s := range raw.Synonyms {
+		word := strings.TrimSpace(s.Word)
+		if word == "" {
+			continue
+		}
+		e.Synonyms = append(e.Synonyms, Synonym{Word: word, Note: strings.TrimSpace(s.Note)})
+		if len(e.Synonyms) == maxSynonyms {
+			break
 		}
 	}
 
@@ -90,7 +126,20 @@ func NewExplanation(translation, explanation string, examples []string, level st
 	case len(e.Examples) == 0:
 		return Explanation{}, fmt.Errorf("%w: no examples", ErrAIBadResponse)
 	case !e.Level.Valid():
-		return Explanation{}, fmt.Errorf("%w: unknown level %q", ErrAIBadResponse, level)
+		return Explanation{}, fmt.Errorf("%w: unknown level %q", ErrAIBadResponse, raw.Level)
 	}
 	return e, nil
+}
+
+func cleanStrings(items []string, limit int) []string {
+	var out []string
+	for _, item := range items {
+		if item = strings.TrimSpace(item); item != "" {
+			out = append(out, item)
+			if len(out) == limit {
+				break
+			}
+		}
+	}
+	return out
 }
