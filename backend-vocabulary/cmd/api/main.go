@@ -55,7 +55,7 @@ func run(log *slog.Logger) error {
 	wordHandler := handler.NewWordHandler(wordSevice, log)
 
 	geminiClient := gemini.NewClient(cfg.GeminiAPIKey, cfg.GeminiModel, cfg.GeminiBaseURL)
-	explainService := explain.NewService(geminiClient)
+	explainService := explain.NewService(geminiClient, wordRepo)
 	explainHandler := handler.NewExplainHandler(explainService, log)
 
 	router := handler.NewRouter(wordHandler, explainHandler, log, cfg.CORSOrigin)
