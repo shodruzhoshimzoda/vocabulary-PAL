@@ -2,6 +2,8 @@ package explain
 
 import (
 	"context"
+	"errors"
+	"strings"
 
 	domain "github.com/shodruzhoshimzoda/vocabulary/internal/domain/word"
 )
@@ -11,12 +13,18 @@ type Explainer interface {
 	Explain(ctx context.Context, in domain.ExplainInput) (domain.Explanation, error)
 }
 
-type Service struct {
-	explainer Explainer
+// WordFinder - lookup in the user's dictionary (implemented by the word repository).
+type WordFinder interface {
+	FindByEN(ctx context.Context, en string) (domain.Word, error)
 }
 
-func NewService(explainer Explainer) *Service {
-	return &Service{explainer: explainer}
+type Service struct {
+	explainer Explainer
+	words     WordFinder
+}
+
+func NewService(explainer Explainer, words WordFinder) *Service {
+	return &Service{explainer: explainer, words: words}
 }
 
 func (s *Service) Explain(ctx context.Context, en, ru string) (domain.Explanation, error) {
@@ -24,5 +32,36 @@ func (s *Service) Explain(ctx context.Context, en, ru string) (domain.Explanatio
 	if err != nil {
 		return domain.Explanation{}, err
 	}
-	return s.explainer.Explain(ctx, in)
+
+	found, err := s.find(ctx, in.EN)
+	if err != nil {
+		return domain.Explanation{}, err
+	}
+
+	result, err := s.explainer.Explain(ctx, in)
+	if err != nil {
+		return domain.Explanation{}, err
+	}
+
+	if found == nil && result.Headword != "" && !strings.EqualFold(result.Headword, in.EN) {
+		found, err = s.find(ctx, result.Headword)
+		if err != nil {
+			return domain.Explanation{}, err
+		}
+	}
+
+	result.DictionaryWord = found
+	return result, nil
+}
+
+// find returns nil, nil when the word is not in the dictionary: for the caller "not found" is a normal answer.
+func (s *Service) find(ctx context.Context, en string) (*domain.Word, error) {
+	word, err := s.words.FindByEN(ctx, en)
+	if errors.Is(err, domain.ErrNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &word, nil
 }
