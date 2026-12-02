@@ -24,27 +24,49 @@ func NewExplainHandler(explain ExplainService, log *slog.Logger) *ExplainHandler
 	return &ExplainHandler{explain: explain, log: log}
 }
 
-// ExplainRequest - body of POST /api/ai/explain. ru is optional.
+// ExplainRequest - body of POST /api/ai/explain. en is a word or a phrase, ru is optional.
 type ExplainRequest struct {
 	EN string `json:"en"`
 	RU string `json:"ru"`
 }
 
-// ExplainResponse - AI answer: translation and explanation in Russian, examples in English.
+type SynonymResponse struct {
+	Word string `json:"word"`
+	Note string `json:"note"`
+}
+
+// ExplainResponse - AI answer. Text for the learner is in Russian, examples are in English.
 type ExplainResponse struct {
-	Translation string   `json:"translation"`
-	Explanation string   `json:"explanation"`
-	Examples    []string `json:"examples"`
-	Level       string   `json:"level"`
+	Headword       string            `json:"headword"`
+	Translation    string            `json:"translation"`
+	Explanation    string            `json:"explanation"`
+	Nuances        []string          `json:"nuances"`
+	Synonyms       []SynonymResponse `json:"synonyms"`
+	Examples       []string          `json:"examples"`
+	Level          string            `json:"level"`
+	InDictionary   bool              `json:"in_dictionary"`
+	DictionaryWord *WordResponse     `json:"dictionary_word"`
 }
 
 func toExplainResponse(e domain.Explanation) ExplainResponse {
-	return ExplainResponse{
-		Translation: e.Translation,
-		Explanation: e.Explanation,
-		Examples:    e.Examples,
-		Level:       string(e.Level),
+	resp := ExplainResponse{
+		Headword:     e.Headword,
+		Translation:  e.Translation,
+		Explanation:  e.Explanation,
+		Nuances:      append([]string{}, e.Nuances...), // пустой список, а не null
+		Synonyms:     make([]SynonymResponse, 0, len(e.Synonyms)),
+		Examples:     append([]string{}, e.Examples...),
+		Level:        string(e.Level),
+		InDictionary: e.DictionaryWord != nil,
 	}
+	for _, s := range e.Synonyms {
+		resp.Synonyms = append(resp.Synonyms, SynonymResponse{Word: s.Word, Note: s.Note})
+	}
+	if e.DictionaryWord != nil {
+		word := toWordResponse(*e.DictionaryWord)
+		resp.DictionaryWord = &word
+	}
+	return resp
 }
 
 func (h *ExplainHandler) Explain(c *gin.Context) {
