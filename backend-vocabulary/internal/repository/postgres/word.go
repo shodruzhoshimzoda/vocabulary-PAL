@@ -106,3 +106,16 @@ func (r *WordRepo) SetFavorite(ctx context.Context, id uuid.UUID, isFavorite boo
 	}
 	return word, err
 }
+
+
+// FindByEN looks a word up by its English text, ignoring case.
+func (r *WordRepo) FindByEN(ctx context.Context, en string) (domain_word.Word, error) {
+	word, err := scanWord(r.pool.QueryRow(ctx,
+		`SELECT `+wordColumns+` FROM words WHERE lower(en) = lower($1) ORDER BY created_at DESC LIMIT 1`,
+		en,
+	))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain_word.Word{}, domain_word.ErrNotFound
+	}
+	return word, err
+}
