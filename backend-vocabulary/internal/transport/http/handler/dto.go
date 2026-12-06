@@ -13,6 +13,7 @@ type WordRequest struct {
 	RU 		string 		`json:"ru"`
 	Info 	string		`json:"info"`
 	Level string 		`json:"level"`
+	CollectionID *uuid.UUID `json:"collection_id"`
 }
 
 //  WordResponse - word response body
@@ -23,6 +24,7 @@ type WordResponse struct {
 	Info 		string			`json:"info"`
 	IsFavorite 	bool 			`json:"is_favorite"`
 	Level		string 			`json:"level"`
+	CollectionID *uuid.UUID `json:"collection_id"`
 	CreatedAt 	time.Time		`json:"created_at"`
 	UpdatedAt 	time.Time		`json:"updated_at"`
 
@@ -36,6 +38,7 @@ func toWordResponse(w domain_word.Word) WordResponse {
 		IsFavorite: w.IsFavorite,
 		Info: w.Info,
 		Level: string(w.Level),
+		CollectionID: w.CollectionID,
 		CreatedAt: w.CreatedAt,
 		UpdatedAt: w.UpdatedAt,
 	}
