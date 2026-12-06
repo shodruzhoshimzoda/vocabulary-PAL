@@ -7,9 +7,12 @@ import PlaceholderPage from './pages/PlaceholderPage'
 import { Menu } from 'lucide-react'
 import QuizPage from './pages/QuizPage'
 import AiExplainPage from './pages/AiExplainPage'
+import { useCollections } from './hooks/useCollections'
+import CollectionsPage from './pages/CollectionsPage'
 
 const PAGES = [
   { id: 'vocabulary', title: 'Vocabulary-PAL' },
+    { id: 'collections', title: 'Collections' },
   { id: 'ai', title: 'AI Explain', badge: 'NEW' },
   { id: 'flashcards', title: 'Flashcards' },
 
@@ -18,6 +21,7 @@ const PAGES = [
   { id: 'settings', title: 'Settings', description: 'Скоро: язык интерфейса, тёмная/светлая тема, количество слов в день.' },
 ]
 export default function App() {
+  const collectionsState = useCollections()
   const wordsState = useWords()
   const [pageId, setPageId] = useState('vocabulary')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -28,7 +32,12 @@ export default function App() {
     setPageId(id)
     setMenuOpen(false)
   }
-
+  // слова удалённой коллекции остаются в словаре, но без коллекции
+  async function removeCollection(id) {
+    const ok = await collectionsState.removeCollection(id)
+    if (ok) wordsState.detachCollection(id)
+    return ok
+  }
   return (
     <div className="app">
       <header>
@@ -43,12 +52,21 @@ export default function App() {
         </div>
         <h1 className="page-title">{page.title}</h1>
       </header>
-      {pageId === 'vocabulary' && <VocabularyPage {...wordsState} />}
+          {pageId === 'vocabulary' && <VocabularyPage {...wordsState} collections={collectionsState.collections} />}
+      {pageId === 'collections' && (
+        <CollectionsPage
+          wordsState={wordsState}
+          collectionsState={collectionsState}
+          onRemoveCollection={removeCollection}
+        />
+      )}
       {pageId === 'ai' && <AiExplainPage addWord={wordsState.addWord} />}
       {pageId === 'quiz' && (
         <QuizPage words={wordsState.words} loading={wordsState.loading} error={wordsState.error} />
       )}
-      {pageId === 'favorites' && <VocabularyPage {...wordsState} favoritesOnly />}
+        {pageId === 'favorites' && (
+        <VocabularyPage {...wordsState} collections={collectionsState.collections} favoritesOnly />
+      )}
       {pageId === 'flashcards' && (
         <FlashcardsPage words={wordsState.words} loading={wordsState.loading} error={wordsState.error} />
       )}

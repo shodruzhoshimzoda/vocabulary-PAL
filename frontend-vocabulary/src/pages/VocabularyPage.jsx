@@ -15,13 +15,19 @@ export default function VocabularyPage({
   removeWord,
   toggleFavorite,
   favoritesOnly = false,
+  collections = [],
+  collectionId = null,
+
 }) {
   const [openId, setOpenId] = useState(null)
   const [modal, setModal] = useState(null) // null | { word: Word | null }
   const [page, setPage] = useState(1)
 
-  const visible = favoritesOnly ? words.filter((w) => w.is_favorite) : words
+  const collectionNames = Object.fromEntries(collections.map((c) => [c.id, c.name]))
 
+  const visible = words.filter(
+    (w) => (!favoritesOnly || w.is_favorite) && (!collectionId || w.collection_id === collectionId),
+  )
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
   const pageWords = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
@@ -61,9 +67,11 @@ export default function VocabularyPage({
       {error && <div className="status error">{error}</div>}
       {!loading && !error && visible.length === 0 && (
         <div className="status">
-          {favoritesOnly
+            {favoritesOnly
             ? 'Пока нет избранных слов. Отметь слово звездой на странице Vocabulary.'
-            : 'Пока нет слов. Нажми Add'}
+            : collectionId
+              ? 'В этой коллекции пока нет слов. Нажми Add и запиши слова, которые встретил.'
+              : 'Пока нет слов. Нажми Add'}
         </div>
       )}
 
@@ -72,6 +80,7 @@ export default function VocabularyPage({
           <WordRow
             key={word.id}
             word={word}
+            collectionName={collectionId ? undefined : collectionNames[word.collection_id]}
             open={openId === word.id}
             onToggle={() => setOpenId(openId === word.id ? null : word.id)}
             onFavorite={() => toggleFavorite(word)}
@@ -93,8 +102,10 @@ export default function VocabularyPage({
       </footer>
 
       {modal && (
-        <WordModal
+          <WordModal
           word={modal.word}
+          collections={collections}
+          defaultCollectionId={collectionId}
           onSave={handleSave}
           onClose={() => setModal(null)}
         />

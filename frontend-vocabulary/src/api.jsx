@@ -38,3 +38,15 @@ export const setFavorite = (id, isFavorite) =>
 
 export const explainWord = (en, ru) =>
   request('/api/ai/explain', { method: 'POST', body: JSON.stringify({ en, ru }) })
+
+
+export const listCollections = () => request('/api/collections')
+
+export const createCollection = (collection) =>
+  request('/api/collections', { method: 'POST', body: JSON.stringify(collection) })
+
+export const updateCollection = (id, collection) =>
+  request(`/api/collections/${id}`, { method: 'PUT', body: JSON.stringify(collection) })
+
+export const deleteCollection = (id) =>
+  request(`/api/collections/${id}`, { method: 'DELETE' })

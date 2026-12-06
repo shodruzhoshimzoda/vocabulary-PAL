@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { listWords, createWord, updateWord, deleteWord, setFavorite } from '../api'
+
 export function useWords() {
   const [words, setWords] = useState([])
   const [loading, setLoading] = useState(true)
@@ -33,8 +34,7 @@ export function useWords() {
     }
   }
 
- 
-async function toggleFavorite(word) {
+  async function toggleFavorite(word) {
     try {
       const updated = await setFavorite(word.id, !word.is_favorite)
       setWords((ws) => ws.map((w) => (w.id === updated.id ? updated : w)))
@@ -43,7 +43,10 @@ async function toggleFavorite(word) {
     }
   }
 
-  return { words, loading, error, addWord, editWord, removeWord, toggleFavorite }
+  // после удаления коллекции её слова остаются в словаре, но без коллекции
+  function detachCollection(collectionId) {
+    setWords((ws) => ws.map((w) => (w.collection_id === collectionId ? { ...w, collection_id: null } : w)))
+  }
+
+  return { words, loading, error, addWord, editWord, removeWord, toggleFavorite, detachCollection }
 }
-
-

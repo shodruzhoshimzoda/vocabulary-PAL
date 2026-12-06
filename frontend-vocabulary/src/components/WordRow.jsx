@@ -5,7 +5,7 @@ function lineClass(line, index) {
   return line.startsWith('Example:') ? 'example' : 'meta'
 }
 
-export default function WordRow({ word, open, onToggle, onFavorite, onEdit, onDelete }) {
+export default function WordRow({ word, collectionName, open, onToggle, onFavorite, onEdit, onDelete }) {
   const lines = word.info ? word.info.split('\n') : []
 
   return (
@@ -13,6 +13,7 @@ export default function WordRow({ word, open, onToggle, onFavorite, onEdit, onDe
       <div className="word en">
         {word.en}
         {word.level && <span className="level">{word.level}</span>}
+        {collectionName && <span className="tag" title={collectionName}>{collectionName}</span>}
       </div>
       <div className="divider" />
       <div className="word ru">{word.ru}</div>

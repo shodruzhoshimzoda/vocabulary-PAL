@@ -6,17 +6,20 @@ import { formatInfo } from '../utils/formatInfo'
 const MESSAGES = {
   required: 'Обязательное поле',
   'too long': 'Слишком длинное значение',
-  invalid: 'Недопустимое значение',
+   invalid: 'Недопустимое значение',
+  'not found': 'Коллекция не найдена',
+
 }
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 
 
-export default function WordModal({ word, onSave, onClose }) {
+export default function WordModal({ word, onSave, onClose, collections = [], defaultCollectionId = null }) {
   const [en, setEn] = useState(word?.en ?? '')
   const [ru, setRu] = useState(word?.ru ?? '')
   const [info, setInfo] = useState(word?.info ?? '')
   const [level, setLevel] = useState(word?.level ?? '')
+  const [collectionId, setCollectionId] = useState(word?.collection_id ?? defaultCollectionId ?? '')
   const [fields, setFields] = useState({})
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -34,7 +37,7 @@ export default function WordModal({ word, onSave, onClose }) {
     setError('')
     setFields({})
     try {
-      await onSave({ en, ru, info, level })
+           await onSave({ en, ru, info, level, collection_id: collectionId || null })
     } catch (err) {
       setFields(err.fields ?? {})
       setError(Object.keys(err.fields ?? {}).length ? '' : err.message)
@@ -106,7 +109,19 @@ export default function WordModal({ word, onSave, onClose }) {
           ))}
         </select>
         {fieldError('level')}
-
+          {collections.length > 0 && (
+          <select
+            className={fields.collection_id ? 'invalid' : ''}
+            value={collectionId}
+            onChange={(e) => setCollectionId(e.target.value)}
+          >
+            <option value="">No collection</option>
+            {collections.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        )}
+        {fieldError('collection_id')}
         <textarea
           className={fields.info ? 'invalid' : ''}
           value={info}
