@@ -19,14 +19,15 @@ var (
 )
 
 type Word struct {
-	ID       	uuid.UUID
-	EN         	string   
-	RU         	string   
-	Info       	string
-	IsFavorite	bool
-	Level 		Level
-	CreatedAt 	time.Time 
-	UpdatedAt 	time.Time 
+	ID       		uuid.UUID
+	EN         		string   
+	RU         		string   
+	Info       		string
+	IsFavorite		bool
+	Level 			Level
+	CollectionID 	*uuid.UUID
+	CreatedAt 		time.Time 
+	UpdatedAt 		time.Time 
 }
 
 type WordInput struct {
@@ -34,6 +35,7 @@ type WordInput struct {
 	RU   	string 
 	Info 	string
 	Level	Level
+	CollectionID *uuid.UUID
 }
 
 type ValidationError struct {
@@ -51,6 +53,7 @@ func NewWordInput(en, ru, info string, level string) (WordInput, error) {
 		RU:   strings.TrimSpace(ru),
 		Info: strings.TrimSpace(info),
 		Level: Level(strings.ToUpper(strings.TrimSpace(level))),
+			
 	}
 
 	// validate our word
