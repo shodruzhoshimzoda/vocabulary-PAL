@@ -19,23 +19,34 @@ func NewWordRepo(pool *pgxpool.Pool) *WordRepo {
 		pool: pool,
 	}
 }
-
-const wordColumns = `id, en, ru, info, level, is_favorite, created_at, updated_at`
+const wordColumns = `id, en, ru, info, level, collection_id, is_favorite, created_at, updated_at`
 
 func scanWord(row pgx.Row) (domain_word.Word, error) {
-
 	var word domain_word.Word
 
-	err := row.Scan(&word.ID, &word.EN, &word.RU, &word.Info, &word.Level, &word.IsFavorite, &word.CreatedAt, &word.UpdatedAt)
+	err := row.Scan(
+		&word.ID,
+		&word.EN,
+		&word.RU,
+		&word.Info,
+		&word.Level,
+		&word.CollectionID,
+		&word.IsFavorite,
+		&word.CreatedAt,
+		&word.UpdatedAt,
+	)
 
 	return word, err
 }
-
-func (r *WordRepo) Create(ctx context.Context, in domain_word.WordInput) (domain_word.Word, error) {
-	return scanWord(r.pool.QueryRow(ctx,
-		`INSERT INTO words (en, ru, info, level) VALUES ($1, $2, $3, $4) RETURNING `+wordColumns,
-		in.EN, in.RU, in.Info, in.Level,
+func (r *WordRepo) Create(ctx context.Context, wordInput domain_word.WordInput) (domain_word.Word, error) {
+	word, err := scanWord(r.pool.QueryRow(ctx,
+		`INSERT INTO words (en, ru, info, level, collection_id) VALUES ($1, $2, $3, $4, $5) RETURNING `+wordColumns,
+		wordInput.EN, wordInput.RU, wordInput.Info, wordInput.Level, wordInput.CollectionID,
 	))
+	if isForeignKeyViolation(err) {
+		return domain_word.Word{}, domain_word.ErrCollectionNotFound
+	}
+	return word, err
 }
 
 func (r *WordRepo) List(ctx context.Context) ([]domain_word.Word, error) {
@@ -56,13 +67,16 @@ func (r *WordRepo) List(ctx context.Context) ([]domain_word.Word, error) {
 	return words, rows.Err()
 }
 
-func (r *WordRepo) Update(ctx context.Context, id uuid.UUID, in domain_word.WordInput) (domain_word.Word, error) {
+func (r *WordRepo) Update(ctx context.Context, id uuid.UUID, wordInput domain_word.WordInput) (domain_word.Word, error) {
 	w, err := scanWord(r.pool.QueryRow(ctx,
-		`UPDATE words SET en = $2, ru = $3, info = $4, level = $5, updated_at = now() WHERE id = $1 RETURNING `+wordColumns,
-		id, in.EN, in.RU, in.Info, in.Level,
+		`UPDATE words SET en = $2, ru = $3, info = $4, level = $5, collection_id = $6, updated_at = now() WHERE id = $1 RETURNING `+wordColumns,
+		id, wordInput.EN, wordInput.RU, wordInput.Info, wordInput.Level, wordInput.CollectionID,
 	))
-	if errors.Is(err, pgx.ErrNoRows) {
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
 		return domain_word.Word{}, domain_word.ErrNotFound
+	case isForeignKeyViolation(err):
+		return domain_word.Word{}, domain_word.ErrCollectionNotFound
 	}
 	return w, err
 }
