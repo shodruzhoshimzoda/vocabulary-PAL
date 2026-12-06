@@ -16,6 +16,7 @@ import (
 	"github.com/shodruzhoshimzoda/vocabulary/internal/transport/http/handler"
 	"github.com/shodruzhoshimzoda/vocabulary/internal/ai/gemini"
 	"github.com/shodruzhoshimzoda/vocabulary/internal/service/explain"
+	"github.com/shodruzhoshimzoda/vocabulary/internal/service/collection"
 )
 
 
@@ -58,7 +59,12 @@ func run(log *slog.Logger) error {
 	explainService := explain.NewService(geminiClient, wordRepo)
 	explainHandler := handler.NewExplainHandler(explainService, log)
 
-	router := handler.NewRouter(wordHandler, explainHandler, log, cfg.CORSOrigin)
+	// collections
+	collectionRepo := postgres.NewCollectionRepo(pool)
+	collectionService := collection.NewService(collectionRepo)
+	collectionHandler := handler.NewCollectionHandler(collectionService, log)
+
+		router := handler.NewRouter(wordHandler, collectionHandler, explainHandler, log, cfg.CORSOrigin)
 
 	srv := &http.Server{
 		Addr: cfg.HttpAddr,
