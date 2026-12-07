@@ -3,14 +3,17 @@ import { ArrowLeft, Folder, Pencil, Plus, Trash2 } from 'lucide-react'
 import CollectionModal from '../components/CollectionModal'
 import VocabularyPage from './VocabularyPage'
 import { KIND_ICONS, KIND_LABELS } from '../utils/collections'
-
+import KindFilter from '../components/KindFilter'
 export default function CollectionsPage({ wordsState, collectionsState, onRemoveCollection }) {
   const { collections, loading, error, addCollection, editCollection } = collectionsState
   const [openId, setOpenId] = useState(null)
   const [modal, setModal] = useState(null) // null | { collection: Collection | null }
-
+  const [kind, setKind] = useState('all') // фильтр по типу: all | movie | series | book | game | other
   const opened = collections.find((c) => c.id === openId)
-
+  // сколько коллекций каждого типа и какие из них показывать
+  const kindCounts = {}
+  for (const c of collections) kindCounts[c.kind] = (kindCounts[c.kind] ?? 0) + 1
+  const shown = kind === 'all' ? collections : collections.filter((c) => c.kind === kind)
   // сколько слов в каждой коллекции
   const counts = useMemo(() => {
     const result = {}
@@ -78,9 +81,14 @@ export default function CollectionsPage({ wordsState, collectionsState, onRemove
               Пока нет коллекций. Создай первую, например по названию фильма или книги, и добавляй в неё слова.
             </div>
           )}
-
+          {collections.length > 0 && (
+            <KindFilter value={kind} onChange={setKind} total={collections.length} counts={kindCounts} />
+          )}
+          {collections.length > 0 && shown.length === 0 && (
+            <div className="status">В этой категории пока нет коллекций.</div>
+          )}
           <div className="collection-grid">
-            {collections.map((collection) => {
+            {shown.map((collection) => {
               const Icon = KIND_ICONS[collection.kind] ?? Folder
               return (
                 <button key={collection.id} className="collection-card" onClick={() => setOpenId(collection.id)}>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, Plus, Sparkles } from 'lucide-react'
 import { explainWord } from '../api'
 import { formatInfo } from '../utils/formatInfo'
-
+import LevelBadge from '../components/LevelBadge'
 export default function AiExplainPage({ addWord }) {
   const [text, setText] = useState('')
   const [result, setResult] = useState(null)
@@ -79,7 +79,7 @@ export default function AiExplainPage({ addWord }) {
               <h2 className="ai-word">{result.headword || text.trim()}</h2>
               <p className="ai-translation">{result.translation}</p>
             </div>
-            <span className="level">{result.level}</span>
+                     <LevelBadge level={result.level} />
           </div>
 
           {inDictionary ? (

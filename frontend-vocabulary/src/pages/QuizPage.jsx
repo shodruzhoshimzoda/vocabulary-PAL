@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { buildQuestion, countUniqueTranslations } from '../utils/quiz'
-
+import LevelBadge from '../components/LevelBadge'
 function Quiz({ words }) {
   const [hard, setHard] = useState(true)
   const [question, setQuestion] = useState(() => buildQuestion(words, null, true))
@@ -47,7 +47,7 @@ function Quiz({ words }) {
       <div className="fc static">
         <span className="fc-lang">ENGLISH</span>
         <span className="fc-word">{question.word.en}</span>
-        {question.word.level && <span className="level">{question.word.level}</span>}
+              <LevelBadge level={question.word.level} />
       </div>
 
       <div className="options">

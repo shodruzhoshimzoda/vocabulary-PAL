@@ -98,7 +98,13 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 .ctl { display: flex; gap: 16px; align-items: center; justify-content: center; color: #ccc; }
 
 /* ---- AI и уровень слова ---- */
-.level { margin-left: 10px; font-size: 11px; font-weight: 700; color: #2dd4bf; border: 1px solid #0f766e; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+.level { margin-left: 10px; font-size: 11px; font-weight: 700; color: #fff; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+.lvl-a1 { background: #ffc000; color: #1a1200; }
+.lvl-a2 { background: #bf2121; }
+.lvl-b1 { background: #176bef; }
+.lvl-b2 { background: #ff3e30; }
+.lvl-c1 { background: #179c52; }
+.lvl-c2 { background: #560086; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
 .btn.ai { background: #f59e0b; color: #1a1200; }
 .btn.ai:hover { background: #d98a06; }
 
@@ -106,15 +112,13 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 
 
 /* ---- иконки-кнопки в строке слова ---- */
-.icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #888; background: #444; color: #ddd; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; transition: background .15s, transform .15s; }
-.icon-btn:hover { background: #555; }
-.icon-btn.star { color: #999; }
-.icon-btn.star.on { color: #f59e0b; border-color: #f59e0b; }
-.icon-btn.info.active { background: #f59e0b; border-color: #f59e0b; color: #1a1200; }
-.icon-btn.edit { background: #2563eb; border-color: #2563eb; color: #fff; }
-.icon-btn.edit:hover { background: #1d4ed8; }
-.icon-btn.del { background: #dc2626; border-color: #dc2626; color: #fff; }
-.icon-btn.del:hover { background: #b91c1c; }
+.icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid transparent; background: transparent; color: #2dd4bf; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; transition: color .15s, background .15s; }
+.icon-btn:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.icon-btn.star:hover, .icon-btn.info:hover { color: #f59e0b; background: rgba(245, 158, 11, .14); }
+.icon-btn.edit:hover { color: #60a5fa; background: rgba(96, 165, 250, .14); }
+.icon-btn.del:hover { color: #f87171; background: rgba(248, 113, 113, .14); }
+.icon-btn.star.on { color: #f59e0b; }
+.icon-btn.info.active { color: #f59e0b; background: rgba(245, 158, 11, .14); }
 
 /* ---- логотип с названием ---- */
 .brand { display: flex; align-items: center; gap: 4px; min-width: 0; }
@@ -185,3 +189,13 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 .collection-name { font-size: 22px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .collection-actions { display: flex; gap: 10px; }
 .tag { display: inline-block; max-width: 130px; margin-left: 8px; padding: 2px 7px; font-size: 11px; color: #bbb; border: 1px solid #555; border-radius: 6px; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+
+/* ---- фильтр по типу ---- */
+.kind-filter { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 32px; border-bottom: 1px solid #444; }
+.collections .kind-filter { padding: 0 0 16px; border-bottom: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid #444; background: #2a2a2a; color: #ccc; font-size: 13px; font-weight: 700; cursor: pointer; transition: border-color .15s, background .15s; }
+.chip span { color: #888; font-weight: 400; }
+.chip:hover { border-color: #666; }
+.chip.active { background: #0f766e; border-color: #128a7e; color: #fff; }
+.chip.active span { color: #d1fae5; }

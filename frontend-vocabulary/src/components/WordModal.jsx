@@ -13,8 +13,7 @@ const MESSAGES = {
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 
-
-export default function WordModal({ word, onSave, onClose, collections = [], defaultCollectionId = null }) {
+export default function WordModal({ word, onSave, onClose, collections = [], defaultCollectionId = null, words = [] }) {
   const [en, setEn] = useState(word?.en ?? '')
   const [ru, setRu] = useState(word?.ru ?? '')
   const [info, setInfo] = useState(word?.info ?? '')
@@ -31,8 +30,20 @@ export default function WordModal({ word, onSave, onClose, collections = [], def
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+    // при добавлении нового слова проверяем, нет ли такого в словаре
+  function confirmDuplicate() {
+    const name = en.trim().toLowerCase()
+    const duplicate = name && words.find((w) => w.en.trim().toLowerCase() === name)
+    if (!duplicate) return true
+
+    const collection = collections.find((c) => c.id === duplicate.collection_id)
+    const place = collection ? ` (коллекция "${collection.name}")` : ''
+    return window.confirm(`Слово "${duplicate.en}" уже есть в словаре: ${duplicate.ru}${place}.\nДобавить ещё раз?`)
+  }
+
   async function submit(e) {
     e.preventDefault()
+    if (!word && !confirmDuplicate()) return
     setSaving(true)
     setError('')
     setFields({})
