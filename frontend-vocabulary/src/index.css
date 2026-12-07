@@ -199,3 +199,17 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 .chip:hover { border-color: #666; }
 .chip.active { background: #0f766e; border-color: #128a7e; color: #fff; }
 .chip.active span { color: #d1fae5; }
+
+.word.en {
+  padding-right: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.word.en .level {
+  margin-left: 0;
+  min-width: 34px;
+  text-align: center;
+  flex-shrink: 0;
+}

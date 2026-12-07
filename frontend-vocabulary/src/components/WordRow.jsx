@@ -1,5 +1,6 @@
 import { Info, Pencil, Star, Trash2 } from 'lucide-react'
 import LevelBadge from './LevelBadge'
+
 function lineClass(line, index) {
   if (index === 0) return ''
   return line.startsWith('Example:') ? 'example' : 'meta'
@@ -11,8 +12,8 @@ export default function WordRow({ word, collectionName, open, onToggle, onFavori
   return (
     <div className={`row ${open ? 'open' : ''}`}>
       <div className="word en">
-        {word.en}
-               <LevelBadge level={word.level} />
+        <LevelBadge level={word.level} />
+        <span>{word.en}</span>
         {collectionName && <span className="tag" title={collectionName}>{collectionName}</span>}
       </div>
       <div className="divider" />
