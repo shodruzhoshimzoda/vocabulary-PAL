@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -132,4 +133,104 @@ func (r *WordRepo) FindByEN(ctx context.Context, en string) (domain_word.Word, e
 		return domain_word.Word{}, domain_word.ErrNotFound
 	}
 	return word, err
+}
+
+// Import saves many words in one transaction: either everything is saved or nothing.
+// With skipDuplicates, words that already exist (same English text, ignoring case) are skipped.
+// Collections are looked up by name (ignoring case) and created when missing.
+func (r *WordRepo) Import(ctx context.Context, items []domain_word.ImportItem, skipDuplicates bool) (domain_word.ImportResult, error) {
+	var result domain_word.ImportResult
+
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return result, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }() 
+
+	// the words ehich already in vocabulary
+	known := map[string]bool{}
+	rows, err := tx.Query(ctx, `SELECT en FROM words`)
+	if err != nil {
+		return result, err
+	}
+	for rows.Next() {
+		var en string
+		if err := rows.Scan(&en); err != nil {
+			rows.Close()
+			return result, err
+		}
+		known[strings.ToLower(en)] = true
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return result, err
+	}
+
+	// collections sorted by names
+	collections := map[string]uuid.UUID{}
+	rows, err = tx.Query(ctx, `SELECT id, name FROM collections`)
+	if err != nil {
+		return result, err
+	}
+	for rows.Next() {
+		var (
+			id   uuid.UUID
+			name string
+		)
+		if err := rows.Scan(&id, &name); err != nil {
+			rows.Close()
+			return result, err
+		}
+		collections[strings.ToLower(name)] = id
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return result, err
+	}
+
+	for _, item := range items {
+		key := strings.ToLower(item.Word.EN)
+		if skipDuplicates && known[key] {
+			result.Skipped++
+			continue
+		}
+		known[key] = true
+
+		in := item.Word
+		if item.CollectionName != "" {
+			collectionKey := strings.ToLower(item.CollectionName)
+			id, ok := collections[collectionKey]
+			if !ok {
+				err := tx.QueryRow(ctx,
+					`INSERT INTO collections (name, kind) VALUES ($1, $2) RETURNING id`,
+					item.CollectionName, item.CollectionKind,
+				).Scan(&id)
+				if isUniqueViolation(err) {
+					return result, domain_word.ErrCollectionExists
+				}
+				if err != nil {
+					return result, err
+				}
+				collections[collectionKey] = id
+				result.CollectionsCreated++
+			}
+			in.CollectionID = &id
+		}
+
+		// clock_timestamp(), а не now(): now() одинаково для всей транзакции, и порядок слов потерялся бы
+		_, err := tx.Exec(ctx,
+			`INSERT INTO words (en, ru, info, level, collection_id, is_favorite, created_at, updated_at)
+			 VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp(), clock_timestamp())`,
+			in.EN, in.RU, in.Info, in.Level, in.CollectionID, item.IsFavorite,
+		)
+		if err != nil {
+			return result, err
+		}
+		result.Created++
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return result, err
+	}
+	return result, nil
 }
