@@ -35,5 +35,11 @@ export function useCollections() {
     }
   }
 
+    async function reload() {
+    setCollections(await listCollections())
+  }
+
+  return { collections, loading, error, addCollection, editCollection, removeCollection, reload }
+
   return { collections, loading, error, addCollection, editCollection, removeCollection }
 }

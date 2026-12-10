@@ -9,7 +9,7 @@ import QuizPage from './pages/QuizPage'
 import AiExplainPage from './pages/AiExplainPage'
 import { useCollections } from './hooks/useCollections'
 import CollectionsPage from './pages/CollectionsPage'
-
+import ImportPage from './pages/ImportPage'
 const PAGES = [
   { id: 'vocabulary', title: 'Vocabulary-PAL' },
     { id: 'collections', title: 'Collections' },
@@ -18,6 +18,7 @@ const PAGES = [
 
   { id: 'quiz', title: 'Quiz' },
   { id: 'favorites', title: 'Favorites' },
+    { id: 'import', title: 'Import / Export' },
   { id: 'settings', title: 'Settings', description: 'Скоро: язык интерфейса, тёмная/светлая тема, количество слов в день.' },
 ]
 export default function App() {
@@ -27,7 +28,10 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const page = PAGES.find((p) => p.id === pageId)
-
+  // после импорта обновляем и слова, и коллекции: импорт мог создать новые
+  async function reloadAll() {
+    await Promise.all([wordsState.reload(), collectionsState.reload()])
+  }
   function goTo(id) {
     setPageId(id)
     setMenuOpen(false)
@@ -53,6 +57,9 @@ export default function App() {
         <h1 className="page-title">{page.title}</h1>
       </header>
           {pageId === 'vocabulary' && <VocabularyPage {...wordsState} collections={collectionsState.collections} />}
+                {pageId === 'import' && (
+        <ImportPage words={wordsState.words} collections={collectionsState.collections} onImported={reloadAll} />
+      )}
       {pageId === 'collections' && (
         <CollectionsPage
           wordsState={wordsState}

@@ -50,3 +50,6 @@ export const updateCollection = (id, collection) =>
 
 export const deleteCollection = (id) =>
   request(`/api/collections/${id}`, { method: 'DELETE' })
+
+export const importWords = (payload) =>
+  request('/api/words/import', { method: 'POST', body: JSON.stringify(payload) })

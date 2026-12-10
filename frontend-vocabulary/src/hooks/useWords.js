@@ -42,11 +42,24 @@ export function useWords() {
       setError(e.message)
     }
   }
-
+  // заново загружает слова с сервера (например, после импорта)
+  async function reload() {
+    setWords(await listWords())
+  }
   // после удаления коллекции её слова остаются в словаре, но без коллекции
   function detachCollection(collectionId) {
     setWords((ws) => ws.map((w) => (w.collection_id === collectionId ? { ...w, collection_id: null } : w)))
   }
 
-  return { words, loading, error, addWord, editWord, removeWord, toggleFavorite, detachCollection }
+  return {
+    words,
+    loading,
+    error,
+    reload,
+    addWord,
+    editWord,
+    removeWord,
+    toggleFavorite,
+    detachCollection,
+  }
 }

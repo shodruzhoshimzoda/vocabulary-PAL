@@ -213,3 +213,22 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
   text-align: center;
   flex-shrink: 0;
 }
+
+/* ---- Import / Export ---- */
+.import-page { padding: 24px 32px 32px; max-width: 820px; display: flex; flex-direction: column; gap: 20px; }
+.import-box { background: #2a2a2a; border: 1px solid #444; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+.import-box h2 { font-size: 20px; }
+.import-box h3 { font-size: 13px; color: #f59e0b; }
+.import-box p, .import-box li { color: #ccc; line-height: 1.55; }
+.import-box ul { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.import-box code { color: #2dd4bf; }
+.import-box b { color: #fff; }
+.code-block { background: #111; border: 1px solid #444; border-radius: 10px; padding: 14px; color: #ddd; font-size: 13px; line-height: 1.5; overflow-x: auto; white-space: pre; }
+.import-textarea { background: #111; border: 1px solid #444; color: #fff; padding: 12px; border-radius: 10px; font-size: 14px; width: 100%; height: 200px; resize: none; overflow: auto; }
+.import-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.file-btn { cursor: pointer; }
+.file-btn input { display: none; }
+.file-name { display: inline-flex; align-items: center; gap: 6px; color: #2dd4bf; font-size: 14px; overflow-wrap: anywhere; }
+.import-select { background: #111; border: 1px solid #444; color: #fff; padding: 11px 12px; border-radius: 10px; font-size: 15px; max-width: 100%; }
+.import-error { color: #f87171; }
+.import-failed li { color: #f87171; }
