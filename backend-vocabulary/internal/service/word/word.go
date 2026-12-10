@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"errors"
+	"strings"
 
 	"github.com/google/uuid"
 	domain_word "github.com/shodruzhoshimzoda/vocabulary/internal/domain/word"
@@ -15,6 +17,7 @@ type WordRepository interface {
 	Delete(ctx context.Context, id uuid.UUID) error
 	Get(ctx context.Context, id uuid.UUID) (domain_word.Word, error)
 	SetFavorite(ctx context.Context, id uuid.UUID, isFavorite bool) (domain_word.Word, error)
+	Import(ctx context.Context, items []domain_word.ImportItem, skipDuplicates bool) (domain_word.ImportResult, error)
 	
 }
 
@@ -73,4 +76,41 @@ func (w *WordService) Delete(ctx context.Context, id uuid.UUID) error {
 
 func (w *WordService) SetFavorite(ctx context.Context, id uuid.UUID, isFavorite bool) (domain_word.Word, error) {
 	return w.repo.SetFavorite(ctx, id, isFavorite)
+}
+
+// Import checks every entry of an import file and saves the valid ones in one go.
+// Invalid entries are not an error of the whole import: they are returned in Failed.
+func (w *WordService) Import(ctx context.Context, raw []domain_word.RawImportItem, skipDuplicates bool) (domain_word.ImportResult, error) {
+	if len(raw) == 0 {
+		return domain_word.ImportResult{}, &domain_word.ValidationError{Fields: map[string]string{"words": "required"}}
+	}
+	if len(raw) > domain_word.MaxImportWords {
+		return domain_word.ImportResult{}, &domain_word.ValidationError{Fields: map[string]string{"words": "too many"}}
+	}
+
+	items := make([]domain_word.ImportItem, 0, len(raw))
+	var failed []domain_word.ImportFailure
+	for i, r := range raw {
+		item, err := domain_word.NewImportItem(r)
+		var ve *domain_word.ValidationError
+		if errors.As(err, &ve) {
+			failed = append(failed, domain_word.ImportFailure{Index: i + 1, EN: strings.TrimSpace(r.EN), Fields: ve.Fields})
+			continue
+		}
+		if err != nil {
+			return domain_word.ImportResult{}, err
+		}
+		items = append(items, item)
+	}
+
+	var result domain_word.ImportResult
+	if len(items) > 0 {
+		var err error
+		result, err = w.repo.Import(ctx, items, skipDuplicates)
+		if err != nil {
+			return domain_word.ImportResult{}, err
+		}
+	}
+	result.Failed = failed
+	return result, nil
 }
