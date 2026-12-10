@@ -16,7 +16,7 @@ type WordService interface {
 	Create(ctx context.Context, en, ru, info, level string, collectionID *uuid.UUID) (domain.Word, error)
 	Update(ctx context.Context, id uuid.UUID, en, ru, info, level string, collectionID *uuid.UUID) (domain.Word, error)
 	List(ctx context.Context) ([]domain.Word, error)
-
+	Import(ctx context.Context, raw []domain.RawImportItem, skipDuplicates bool) (domain.ImportResult, error)
 	Delete(ctx context.Context, id uuid.UUID) error
 	Get(ctx context.Context, id uuid.UUID)						(domain.Word, error)
 	SetFavorite(ctx context.Context, id uuid.UUID, isFavorite bool) (domain.Word, error)
@@ -128,6 +128,17 @@ func (h *WordHandler) fail(c *gin.Context, err error) {
 		}})
 	case errors.Is(err, domain.ErrNotFound):
 		errorJSON(c, http.StatusNotFound, "not_found", "word not found")
+	
+	
+	case errors.Is(err, domain.ErrCollectionNotFound):
+		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": gin.H{
+			"code":    "validation",
+			"message": "invalid data",
+			"fields":  map[string]string{"collection_id": "not found"},
+		}})
+	case errors.Is(err, domain.ErrCollectionExists):
+		errorJSON(c, http.StatusConflict, "collection_exists", "Коллекция с таким названием уже есть")
+
 	default:
 		h.log.Error("internal error", "err", err)
 		errorJSON(c, http.StatusInternalServerError, "internal", "internal error")
