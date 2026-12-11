@@ -39,7 +39,7 @@ export default function FlashcardsPage({ words, loading, error }) {
 
   if (loading) return <div className="status">Загрузка…</div>
   if (error) return <div className="status error">{error}</div>
-  if (total === 0) return <div className="status">Пока нет слов. Добавь их на странице Vocabulary.</div>
+  if (total === 0) return <div className="status">No words yet. Add some on the Vocabulary page.</div>
 
   const card = deck[Math.min(index, total - 1)]
 
