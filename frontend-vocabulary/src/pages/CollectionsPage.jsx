@@ -37,8 +37,8 @@ export default function CollectionsPage({ wordsState, collectionsState, onRemove
     const count = counts[collection.id] ?? 0
     const message =
       count > 0
-        ? `Удалить коллекцию "${collection.name}"? Её слова (${count}) останутся в словаре.`
-        : `Удалить коллекцию "${collection.name}"?`
+       ? `Delete the collection "${collection.name}"? Its words (${count}) will remain in your dictionary.`
+  : `Delete the collection "${collection.name}"?`
     if (!window.confirm(message)) return
 
     const ok = await onRemoveCollection(collection.id)
@@ -78,7 +78,7 @@ export default function CollectionsPage({ wordsState, collectionsState, onRemove
           {error && <div className="status error">{error}</div>}
           {!loading && !error && collections.length === 0 && (
             <div className="status">
-              Пока нет коллекций. Создай первую, например по названию фильма или книги, и добавляй в неё слова.
+         No collections yet. Create your first one, perhaps based on the title of a movie or book, and start adding words to it
             </div>
           )}
           {collections.length > 0 && (
