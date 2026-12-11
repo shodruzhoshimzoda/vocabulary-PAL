@@ -19,7 +19,7 @@ const PAGES = [
   { id: 'quiz', title: 'Quiz' },
   { id: 'favorites', title: 'Favorites' },
     { id: 'import', title: 'Import / Export' },
-  { id: 'settings', title: 'Settings', description: 'Скоро: язык интерфейса, тёмная/светлая тема, количество слов в день.' },
+  { id: 'settings', title: 'Settings', description: 'Coming soon: interface language, dark/light mode, and daily word limit.' },
 ]
 export default function App() {
   const collectionsState = useCollections()
