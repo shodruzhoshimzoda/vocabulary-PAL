@@ -1,0 +1,70 @@
+# Run projetc with just one command:  docker compose up --build
+# Project will be appeared in port:  http://localhost:${WEB_PORT:-8080}
+
+name: vocabulary-pal
+
+x-database-url: &database-url "postgres://${POSTGRES_USER:-vocab}:${POSTGRES_PASSWORD:-vocab}@db:5432/${POSTGRES_DB:-vocab}?sslmode=disable"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vocab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vocab}
+      POSTGRES_DB: ${POSTGRES_DB:-vocab}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # This container will be used for migrations just once and then will be removed
+  migrate:
+    image: migrate/migrate
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend-vocabulary/migrations:/migrations:ro
+    command: ["-path=/migrations", "-database", *database-url, "up"]
+    restart: "no"
+
+# Backend layer container
+  backend:
+    build: ./backend-vocabulary
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: *database-url
+      HTTP_ADDR: ":8080"
+      GIN_MODE: release
+      CORS_ORIGIN: http://localhost:${WEB_PORT:-8080}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+# Frontend layer container
+  frontend:
+    build:
+      context: ./frontend-vocabulary
+      args:
+        VITE_API_URL: ""
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  pgdata:
