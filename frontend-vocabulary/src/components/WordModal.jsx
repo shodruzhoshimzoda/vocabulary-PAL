@@ -38,7 +38,7 @@ export default function WordModal({ word, onSave, onClose, collections = [], def
 
     const collection = collections.find((c) => c.id === duplicate.collection_id)
     const place = collection ? ` (коллекция "${collection.name}")` : ''
-    return window.confirm(`Слово "${duplicate.en}" уже есть в словаре: ${duplicate.ru}${place}.\nДобавить ещё раз?`)
+    return window.confirm(`The word "${duplicate.en}" already exists in your dictionary: ${duplicate.ru}${place}.\nAdd it again?`)
   }
 
   async function submit(e) {
@@ -138,7 +138,7 @@ export default function WordModal({ word, onSave, onClose, collections = [], def
           value={info}
           onChange={(e) => setInfo(e.target.value)}
           rows={6}
-          placeholder="Info / AI explanation (необязательно)"
+          placeholder="Info / AI explanation (Not necessarily.)"
         />
         {fieldError('info')}
 
