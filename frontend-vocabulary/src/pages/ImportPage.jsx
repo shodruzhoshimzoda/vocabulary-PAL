@@ -1,12 +1,13 @@
+
 import { useState } from 'react'
 import { Download, FileJson, Upload } from 'lucide-react'
 import { importWords } from '../api'
 import { buildExport, downloadJson, MAX_IMPORT_WORDS, parseImport } from '../utils/importWords'
 
 const REASONS = {
-  required: 'обязательное поле',
-  'too long': 'слишком длинное значение',
-  invalid: 'недопустимое значение',
+  required: 'required field',
+  'too long': 'value is too long',
+  invalid: 'invalid value',
 }
 
 const EXAMPLE = `[
@@ -38,11 +39,12 @@ export default function ImportPage({ words, collections, onImported }) {
   async function pickFile(e) {
     const file = e.target.files?.[0]
     if (!file) return
+
     setText(await file.text())
     setFileName(file.name)
     setResult(null)
     setError('')
-    e.target.value = '' // чтобы тот же файл можно было выбрать ещё раз
+    e.target.value = '' // Allows the same file to be selected again
   }
 
   async function submit(e) {
@@ -59,13 +61,14 @@ export default function ImportPage({ words, collections, onImported }) {
     }
 
     setLoading(true)
+
     try {
       setResult(await importWords({ words: items, duplicates }))
-      await onImported() // обновляем списки слов и коллекций
+      await onImported() // Refresh the word and collection lists
     } catch (err) {
       setError(
         err.fields?.words === 'too many'
-          ? `Слишком много слов в одном файле, максимум ${MAX_IMPORT_WORDS}`
+          ? `Too many words in one file. Maximum allowed: ${MAX_IMPORT_WORDS}`
           : err.message,
       )
     } finally {
@@ -76,25 +79,49 @@ export default function ImportPage({ words, collections, onImported }) {
   return (
     <div className="import-page">
       <form className="import-box" onSubmit={submit}>
-        <h2>Import words</h2>
+        <h2>Import Words</h2>
+
         <p>
-          Выбери файл JSON или вставь текст ниже. Нужен массив слов или объект <code>{'{"words": [...]}'}</code>.
+          Choose a JSON file or paste your data below.
+          The file must contain an array of words or an object
+          with the structure <code>{'{"words": [...]}'}</code>.
         </p>
 
         <pre className="code-block">{EXAMPLE}</pre>
+
         <ul>
-          <li><code>en</code> и <code>ru</code> обязательны, остальное можно не указывать</li>
-          <li><code>level</code>: A1, A2, B1, B2, C1 или C2</li>
-          <li><code>collection</code>: название коллекции; если такой ещё нет, она создастся</li>
-          <li><code>collection_kind</code>: movie, series, book, game или other (для новой коллекции)</li>
-          <li>Слова добавляются в порядке файла: последнее окажется в списке сверху. Максимум {MAX_IMPORT_WORDS} слов</li>
+          <li>
+            <code>en</code> and <code>ru</code> are required.
+            All other fields are optional.
+          </li>
+          <li>
+            <code>level</code>: A1, A2, B1, B2, C1, or C2.
+          </li>
+          <li>
+            <code>collection</code>: Collection name.
+            If it does not exist, a new collection will be created.
+          </li>
+          <li>
+            <code>collection_kind</code>: movie, series, book, game,
+            or other (for new collections).
+          </li>
+          <li>
+            Words are imported in the order they appear in the file.
+            The last imported word will appear at the top of the list.
+            Maximum: {MAX_IMPORT_WORDS} words.
+          </li>
         </ul>
 
         <div className="import-row">
           <label className="btn cancel file-btn">
-            <Upload size={18} /> Choose file
-            <input type="file" accept=".json,application/json" onChange={pickFile} />
+            <Upload size={18} /> Choose File
+            <input
+              type="file"
+              accept=".json,application/json"
+              onChange={pickFile}
+            />
           </label>
+
           {fileName && (
             <span className="file-name">
               <FileJson size={16} /> {fileName}
@@ -111,30 +138,58 @@ export default function ImportPage({ words, collections, onImported }) {
         />
 
         <div className="import-row">
-          <select className="import-select" value={duplicates} onChange={(e) => setDuplicates(e.target.value)}>
-            <option value="skip">Если слово уже есть: пропустить</option>
-            <option value="add">Если слово уже есть: добавить ещё раз</option>
+          <select
+            className="import-select"
+            value={duplicates}
+            onChange={(e) => setDuplicates(e.target.value)}
+          >
+            <option value="skip">
+              If a word already exists: Skip
+            </option>
+            <option value="add">
+              If a word already exists: Import Anyway
+            </option>
           </select>
-          <button className="btn" type="submit" disabled={loading || !text.trim()}>
+
+          <button
+            className="btn"
+            type="submit"
+            disabled={loading || !text.trim()}
+          >
             {loading ? 'Importing…' : 'Import'}
           </button>
         </div>
 
-        {error && <div className="import-error">{error}</div>}
+        {error && (
+          <div className="import-error">{error}</div>
+        )}
       </form>
 
       {result && (
         <section className="import-box">
-          <h2>Результат</h2>
+          <h2>Import Results</h2>
+
           <ul>
-            <li>Добавлено: <b>{result.created}</b></li>
-            <li>Пропущено (уже есть в словаре): <b>{result.skipped}</b></li>
-            {result.collections_created > 0 && <li>Создано коллекций: <b>{result.collections_created}</b></li>}
-            <li>С ошибками: <b>{result.failed.length}</b></li>
+            <li>
+              Successfully imported: <b>{result.created}</b>
+            </li>
+            <li>
+              Skipped (already in dictionary): <b>{result.skipped}</b>
+            </li>
+            {result.collections_created > 0 && (
+              <li>
+                Collections created: <b>{result.collections_created}</b>
+              </li>
+            )}
+            <li>
+              Failed: <b>{result.failed.length}</b>
+            </li>
           </ul>
+
           {result.failed.length > 0 && (
             <>
-              <h3>Что не импортировалось</h3>
+              <h3>Words That Could Not Be Imported</h3>
+
               <ul className="import-failed">
                 {result.failed.map((f) => (
                   <li key={f.index}>
@@ -149,16 +204,25 @@ export default function ImportPage({ words, collections, onImported }) {
       )}
 
       <section className="import-box">
-        <h2>Export words</h2>
+        <h2>Export Words</h2>
+
         <p>
-          Скачай все свои слова ({words.length}) в формате JSON: это резервная копия, а файл можно импортировать обратно.
+          Download all your words ({words.length}) as a JSON file.
+          This file serves as a backup and can be imported back
+          into your dictionary at any time.
         </p>
+
         <div className="import-row">
           <button
             className="btn cancel"
             type="button"
             disabled={words.length === 0}
-            onClick={() => downloadJson('vocabulary-pal-words.json', buildExport(words, collections))}
+            onClick={() =>
+              downloadJson(
+                'vocabulary-pal-words.json',
+                buildExport(words, collections)
+              )
+            }
           >
             <Download size={18} /> Download JSON
           </button>
