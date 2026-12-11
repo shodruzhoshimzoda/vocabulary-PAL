@@ -70,11 +70,11 @@ export default function VocabularyPage({
       {!loading && !error && visible.length === 0 && (
         <div className="status">
           {favoritesOnly
-            ? 'Пока нет избранных слов. Отметь слово звездой на странице Vocabulary.'
+            ? 'No favorite words yet. Mark a word with a star on the Vocabulary page.'
             : collectionId
-              ? 'В этой коллекции пока нет слов. Нажми Add и запиши слова, которые встретил.'
-              : 'Пока нет слов. Нажми Add'}
-        </div>
+              ? 'This collection is empty. Click Add to enter words you come across.'
+            : 'No words yet. Click Add'
+           } </div>
       )}
 
       <div>
