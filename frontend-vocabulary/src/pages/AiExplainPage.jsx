@@ -55,7 +55,7 @@ export default function AiExplainPage({ addWord }) {
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Слово или фраза на английском, например: run out of"
+          placeholder="Word or phrase in English, e.g., “run out of”."
           maxLength={100}
           autoFocus
         />
