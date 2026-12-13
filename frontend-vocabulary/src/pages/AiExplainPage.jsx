@@ -86,7 +86,7 @@ export default function AiExplainPage({ addWord }) {
             <div className="ai-dict yes">
               <Check size={16} />
               {added
-                ? 'Добавлено в словарь'
+                ? 'Add to vocabulary'
                 : `Есть в словаре: ${result.dictionary_word.en} — ${result.dictionary_word.ru}`}
             </div>
           ) : (
@@ -99,13 +99,13 @@ export default function AiExplainPage({ addWord }) {
           )}
 
           <section>
-            <h3>Когда используется</h3>
+         <h3>When to use it</h3>
             <p>{result.explanation}</p>
           </section>
 
           {result.nuances.length > 0 && (
             <section>
-              <h3>Нюансы</h3>
+              <h3>Nuances</h3>
               <ul>
                 {result.nuances.map((n, i) => (
                   <li key={i}>{n}</li>
@@ -116,7 +116,7 @@ export default function AiExplainPage({ addWord }) {
 
           {result.synonyms.length > 0 && (
             <section>
-              <h3>Синонимы</h3>
+              <h3>Synonyms</h3>
               <ul>
                 {result.synonyms.map((s) => (
                   <li key={s.word}>
@@ -129,7 +129,7 @@ export default function AiExplainPage({ addWord }) {
           )}
 
           <section>
-            <h3>Примеры</h3>
+            <h3>Examples</h3>
             <ul className="ai-examples">
               {result.examples.map((example, i) => (
                 <li key={i}>{example}</li>
