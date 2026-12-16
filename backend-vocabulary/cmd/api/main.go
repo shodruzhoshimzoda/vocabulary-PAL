@@ -12,7 +12,9 @@ import (
 
 	"github.com/shodruzhoshimzoda/vocabulary/internal/config"
 	"github.com/shodruzhoshimzoda/vocabulary/internal/repository/postgres"
-	service "github.com/shodruzhoshimzoda/vocabulary/internal/service/word"
+	service_user "github.com/shodruzhoshimzoda/vocabulary/internal/service/user"
+	service_word "github.com/shodruzhoshimzoda/vocabulary/internal/service/word"
+
 	"github.com/shodruzhoshimzoda/vocabulary/internal/transport/http/handler"
 	"github.com/shodruzhoshimzoda/vocabulary/internal/ai/gemini"
 	"github.com/shodruzhoshimzoda/vocabulary/internal/service/explain"
@@ -52,7 +54,7 @@ func run(log *slog.Logger) error {
 	log.Info("Connection to DB was successfully")
 
 	wordRepo := postgres.NewWordRepo(pool)
-	wordSevice := service.NewWordService(wordRepo)
+	wordSevice := service_word.NewWordService(wordRepo)
 	wordHandler := handler.NewWordHandler(wordSevice, log)
 
 	geminiClient := gemini.NewClient(cfg.GeminiAPIKey, cfg.GeminiModel, cfg.GeminiBaseURL)
@@ -64,7 +66,12 @@ func run(log *slog.Logger) error {
 	collectionService := collection.NewService(collectionRepo)
 	collectionHandler := handler.NewCollectionHandler(collectionService, log)
 
-		router := handler.NewRouter(wordHandler, collectionHandler, explainHandler, log, cfg.CORSOrigin)
+
+	userRepo := postgres.NewUserRepository(pool)
+	authService := service_user.NewAuthService(userRepo)
+	authHandler := handler.NewAuthHandler(authService)	
+	
+	router := handler.NewRouter(wordHandler, collectionHandler, explainHandler, authHandler, log, cfg.CORSOrigin)
 
 	srv := &http.Server{
 		Addr: cfg.HttpAddr,
