@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { X } from 'lucide-react'
 
-export default function Sidebar({ open, pages, activeId, onSelect, onClose }) {
+export default function Sidebar({ open, pages, activeId, onSelect, onClose, user, onSignOut }) {
   useEffect(() => {
     if (!open) return
     const onKey = (e) => e.key === 'Escape' && onClose()

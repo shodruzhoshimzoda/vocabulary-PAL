@@ -1,5 +1,9 @@
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
-
+// вызывается, когда сервер отвечает 401: сессия закончилась или человек не вошёл
+let unauthorizedHandler = () => {}
+export const setUnauthorizedHandler = (fn) => {
+  unauthorizedHandler = fn
+}
 async function request(path, options = {}) {
   let res
   try {
@@ -12,6 +16,8 @@ async function request(path, options = {}) {
   }
 
   if (res.status === 204) return null
+
+    if (res.status === 401) unauthorizedHandler()
 
   const data = await res.json().catch(() => null)
   if (!res.ok) {
@@ -53,3 +59,13 @@ export const deleteCollection = (id) =>
 
 export const importWords = (payload) =>
   request('/api/words/import', { method: 'POST', body: JSON.stringify(payload) })
+
+export const getMe = () => request('/api/auth/me')
+
+export const registerUser = (email, password) =>
+  request('/api/auth/register', { method: 'POST', body: JSON.stringify({ email, password }) })
+
+export const loginUser = (email, password) =>
+  request('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
+
+export const logoutUser = () => request('/api/auth/logout', { method: 'POST' })
