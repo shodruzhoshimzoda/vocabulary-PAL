@@ -12,13 +12,14 @@ import (
 
 	"github.com/shodruzhoshimzoda/vocabulary/internal/config"
 	"github.com/shodruzhoshimzoda/vocabulary/internal/repository/postgres"
-	service_user "github.com/shodruzhoshimzoda/vocabulary/internal/service/user"
 	service_word "github.com/shodruzhoshimzoda/vocabulary/internal/service/word"
 
 	"github.com/shodruzhoshimzoda/vocabulary/internal/transport/http/handler"
 	"github.com/shodruzhoshimzoda/vocabulary/internal/ai/gemini"
 	"github.com/shodruzhoshimzoda/vocabulary/internal/service/explain"
 	"github.com/shodruzhoshimzoda/vocabulary/internal/service/collection"
+
+	"github.com/shodruzhoshimzoda/vocabulary/internal/service/auth"
 )
 
 
@@ -66,10 +67,13 @@ func run(log *slog.Logger) error {
 	collectionService := collection.NewService(collectionRepo)
 	collectionHandler := handler.NewCollectionHandler(collectionService, log)
 
+	sessionTTL := time.Duration(cfg.SessionDays) * 24 * time.Hour
+	authService, err := auth.NewService(postgres.NewUserRepo(pool), cfg.RegistrationEnabled, sessionTTL)
+	if err != nil {
+		return err
+	}
+	authHandler := handler.NewAuthHandler(authService, log, cfg.CookieSecure, sessionTTL, cfg.AuthRateLimit)
 
-	userRepo := postgres.NewUserRepository(pool)
-	authService := service_user.NewAuthService(userRepo)
-	authHandler := handler.NewAuthHandler(authService)	
 	
 	router := handler.NewRouter(wordHandler, collectionHandler, explainHandler, authHandler, log, cfg.CORSOrigin)
 
