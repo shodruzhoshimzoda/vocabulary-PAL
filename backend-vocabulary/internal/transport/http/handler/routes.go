@@ -7,8 +7,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 )
-func NewRouter(h *WordHandler, collections *CollectionHandler, explain *ExplainHandler, user *AuthHandler, log *slog.Logger, corsOrigin string) *gin.Engine {
+func NewRouter(h *WordHandler, collections *CollectionHandler, explain *ExplainHandler, auth *AuthHandler, log *slog.Logger, corsOrigin string) *gin.Engine {
 	r := gin.New()
+	_ = r.SetTrustedProxies([]string{"127.0.0.1", "::1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"})
 	r.Use(gin.Recovery(), requestLogger(log), cors(corsOrigin))
 
 	r.GET("/healthz", func(c *gin.Context) {
@@ -16,27 +17,38 @@ func NewRouter(h *WordHandler, collections *CollectionHandler, explain *ExplainH
 	})
 
 	api := r.Group("/api")
+	api.Use(sameOrigin(corsOrigin))
 	{
-		api.GET("/words", h.List)
-		api.GET("/words/:id",h.Get)
-		api.POST("/words", h.Create)
-		api.PUT("/words/:id", h.Update)
-		api.PUT("/words/:id/favorite", h.SetFavorite)
-		api.DELETE("/words/:id", h.Delete)
-		api.POST("/words/import", h.Import)
-		api.POST("/ai/explain", explain.Explain)
+		
+		authGroup := api.Group("/auth")
+		{
+			authGroup.POST("/register", auth.RateLimit(), auth.Register)
+			authGroup.POST("/login", auth.RateLimit(), auth.Login)
+			authGroup.POST("/logout", auth.Logout)
+			authGroup.GET("/me", auth.Require(), auth.Me)
+		}
 
-		api.GET("/collections", collections.List)
-		api.POST("/collections", collections.Create)
-		api.PUT("/collections/:id", collections.Update)
-		api.DELETE("/collections/:id", collections.Delete)
+		
+		private := api.Group("", auth.Require())
+		{
+			
+		private.GET("/words", h.List)
+		private.GET("/words/:id",h.Get)
+		private.POST("/words", h.Create)
+		private.PUT("/words/:id", h.Update)
+		private.PUT("/words/:id/favorite", h.SetFavorite)
+		private.DELETE("/words/:id", h.Delete)
+		private.POST("/words/import", h.Import)
+		private.POST("/ai/explain", explain.Explain)
 
-		api.POST("/auth/signup", user.SignUp)
-		api.POST("/auth/signin", user.SignIn)
+		private.GET("/collections", collections.List)
+		private.POST("/collections", collections.Create)
+		private.PUT("/collections/:id", collections.Update)
+		private.DELETE("/collections/:id", collections.Delete)
+		}
 	}
 	return r
 }
-
 func requestLogger(log *slog.Logger) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		start := time.Now()
