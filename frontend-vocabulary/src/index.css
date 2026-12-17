@@ -232,3 +232,20 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 .import-select { background: #111; border: 1px solid #444; color: #fff; padding: 11px 12px; border-radius: 10px; font-size: 15px; max-width: 100%; }
 .import-error { color: #f87171; }
 .import-failed li { color: #f87171; }
+
+/* ---- вход и регистрация ---- */
+.auth-page { max-width: 420px; margin: 8vh auto 0; }
+.auth-card { background: #222; border: 1px solid #444; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px; }
+.auth-brand { justify-content: center; }
+.auth-tabs { display: flex; }
+.auth-tabs .seg-btn { flex: 1; padding: 10px 16px; }
+.auth-form { display: flex; flex-direction: column; gap: 12px; }
+.auth-form input { background: #111; border: 1px solid #444; color: #fff; padding: 12px; border-radius: 10px; font-size: 16px; width: 100%; }
+.auth-form input.invalid { border-color: #dc2626; }
+.password-field { position: relative; }
+.password-field input { padding-right: 44px; }
+.password-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 34px; height: 34px; background: none; border: none; color: #2dd4bf; border-radius: 8px; cursor: pointer; }
+.password-toggle:hover { background: rgba(255, 255, 255, .08); }
+.password-rules { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #999; }
+.password-rules li { display: flex; align-items: center; gap: 8px; }
+.password-rules li.ok { color: #2dd4bf; }

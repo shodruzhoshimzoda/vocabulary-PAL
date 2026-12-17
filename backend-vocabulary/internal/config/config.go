@@ -17,6 +17,11 @@ type Config struct {
 	GeminiAPIKey  string `env:"GEMINI_API_KEY"`
 	GeminiModel   string `env:"GEMINI_MODEL" env-default:"gemini-3.5-flash"`
 	GeminiBaseURL string `env:"GEMINI_BASE_URL" env-default:"https://generativelanguage.googleapis.com/v1beta"`
+
+	RegistrationEnabled bool `env:"REGISTRATION_ENABLED" env-default:"true"`
+	CookieSecure        bool `env:"COOKIE_SECURE" env-default:"false"`
+	SessionDays         int  `env:"SESSION_DAYS" env-default:"30"`
+	AuthRateLimit       int  `env:"AUTH_RATE_LIMIT" env-default:"10"`
 }
 
 

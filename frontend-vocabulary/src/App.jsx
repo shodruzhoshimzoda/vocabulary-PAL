@@ -10,6 +10,9 @@ import AiExplainPage from './pages/AiExplainPage'
 import { useCollections } from './hooks/useCollections'
 import CollectionsPage from './pages/CollectionsPage'
 import ImportPage from './pages/ImportPage'
+
+import { useAuth } from './hooks/useAuth'
+import AuthPage from './pages/AuthPage'
 const PAGES = [
   { id: 'vocabulary', title: 'Vocabulary-PAL' },
     { id: 'collections', title: 'Collections' },
@@ -21,7 +24,7 @@ const PAGES = [
     { id: 'import', title: 'Import / Export' },
   { id: 'settings', title: 'Settings', description: 'Coming soon: interface language, dark/light mode, and daily word limit.' },
 ]
-export default function App() {
+function MainApp({ user, onLogout }) {
   const collectionsState = useCollections()
   const wordsState = useWords()
   const [pageId, setPageId] = useState('vocabulary')
@@ -80,6 +83,8 @@ export default function App() {
       {page.description && <PlaceholderPage title={page.title} description={page.description} />}
 
       <Sidebar
+        user={user}
+        onSignOut={onLogout}
         open={menuOpen}
         pages={PAGES}
         activeId={pageId}
@@ -88,4 +93,12 @@ export default function App() {
       />
     </div>
   )
+}
+
+export default function App() {
+  const auth = useAuth()
+
+  if (auth.loading) return <div className="status">Загрузка…</div>
+  if (!auth.user) return <AuthPage auth={auth} />
+  return <MainApp user={auth.user} onLogout={auth.logout} />
 }
