@@ -7,12 +7,13 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 
 	domain "github.com/shodruzhoshimzoda/vocabulary/internal/domain/word"
 )
 
 type ExplainService interface {
-	Explain(ctx context.Context, en, ru string) (domain.Explanation, error)
+	Explain(ctx context.Context, userID uuid.UUID, en, ru string) (domain.Explanation, error)
 }
 
 type ExplainHandler struct {
@@ -75,7 +76,7 @@ func (h *ExplainHandler) Explain(c *gin.Context) {
 		return
 	}
 
-	result, err := h.explain.Explain(c.Request.Context(), in.EN, in.RU)
+	result, err := h.explain.Explain(c.Request.Context(), currentUserID(c), in.EN, in.RU)
 	if err != nil {
 		h.fail(c, err)
 		return
