@@ -14,10 +14,10 @@ import (
 )
 
 type CollectionService interface {
-	Create(ctx context.Context, name, kind string) (domain.Collection, error)
-	List(ctx context.Context) ([]domain.Collection, error)
-	Update(ctx context.Context, id uuid.UUID, name, kind string) (domain.Collection, error)
-	Delete(ctx context.Context, id uuid.UUID) error
+	Create(ctx context.Context, userId uuid.UUID, name, kind string) (domain.Collection, error)
+	List(ctx context.Context, userId uuid.UUID) ([]domain.Collection, error)
+	Update(ctx context.Context, userId uuid.UUID, id uuid.UUID, name, kind string) (domain.Collection, error)
+	Delete(ctx context.Context, userId uuid.UUID, id uuid.UUID) error
 }
 
 type CollectionHandler struct {
@@ -54,7 +54,7 @@ func toCollectionResponse(c domain.Collection) CollectionResponse {
 }
 
 func (h *CollectionHandler) List(c *gin.Context) {
-	collections, err := h.collections.List(c.Request.Context())
+	collections, err := h.collections.List(c.Request.Context(), currentUserID(c))
 	if err != nil {
 		h.fail(c, err)
 		return
@@ -73,7 +73,7 @@ func (h *CollectionHandler) Create(c *gin.Context) {
 		return
 	}
 
-	collection, err := h.collections.Create(c.Request.Context(), collectionInput.Name, collectionInput.Kind)
+	collection, err := h.collections.Create(c.Request.Context(), currentUserID(c), collectionInput.Name, collectionInput.Kind)
 	if err != nil {
 		h.fail(c, err)
 		return
@@ -91,7 +91,7 @@ func (h *CollectionHandler) Update(c *gin.Context) {
 		return
 	}
 
-	collection, err := h.collections.Update(c.Request.Context(), id, collectionInput.Name, collectionInput.Kind)
+	collection, err := h.collections.Update(c.Request.Context(), currentUserID(c), id, collectionInput.Name, collectionInput.Kind)
 	if err != nil {
 		h.fail(c, err)
 		return
@@ -104,7 +104,7 @@ func (h *CollectionHandler) Delete(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if err := h.collections.Delete(c.Request.Context(), id); err != nil {
+	if err := h.collections.Delete(c.Request.Context(), currentUserID(c), id); err != nil {
 		h.fail(c, err)
 		return
 	}
