@@ -77,7 +77,7 @@ func (h *WordHandler) Import(c *gin.Context) {
 		})
 	}
 
-	result, err := h.words.Import(c.Request.Context(), raw, mode != "add")
+	result, err := h.words.Import(c.Request.Context(), currentUserID(c), raw, mode != "add")
 	if err != nil {
 		h.fail(c, err)
 		return
