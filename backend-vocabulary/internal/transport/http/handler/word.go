@@ -13,13 +13,13 @@ import (
 )
 
 type WordService interface {
-	Create(ctx context.Context, en, ru, info, level string, collectionID *uuid.UUID) (domain.Word, error)
-	Update(ctx context.Context, id uuid.UUID, en, ru, info, level string, collectionID *uuid.UUID) (domain.Word, error)
-	List(ctx context.Context) ([]domain.Word, error)
-	Import(ctx context.Context, raw []domain.RawImportItem, skipDuplicates bool) (domain.ImportResult, error)
-	Delete(ctx context.Context, id uuid.UUID) error
-	Get(ctx context.Context, id uuid.UUID)						(domain.Word, error)
-	SetFavorite(ctx context.Context, id uuid.UUID, isFavorite bool) (domain.Word, error)
+	Create(ctx context.Context, userID uuid.UUID, en, ru, info, level string, collectionID *uuid.UUID) (domain.Word, error)
+	Update(ctx context.Context, userID uuid.UUID, id uuid.UUID, en, ru, info, level string, collectionID *uuid.UUID) (domain.Word, error)
+	List(ctx context.Context, userID uuid.UUID) ([]domain.Word, error)
+	Import(ctx context.Context, userID uuid.UUID, raw []domain.RawImportItem, skipDuplicates bool) (domain.ImportResult, error)
+	Delete(ctx context.Context, userID uuid.UUID, id uuid.UUID) error
+	Get(ctx context.Context, userID uuid.UUID, id uuid.UUID) (domain.Word, error)
+	SetFavorite(ctx context.Context, userID uuid.UUID, id uuid.UUID, isFavorite bool) (domain.Word, error)
 }
 
 type WordHandler struct {
@@ -37,7 +37,7 @@ func (h *WordHandler) Get(c *gin.Context) {
 		return
 	}
 
-	word, err := h.words.Get(c.Request.Context(), id); 
+	word, err := h.words.Get(c.Request.Context(), currentUserID(c), id)
 	if err != nil {
 		h.fail(c, err)
 		return
@@ -46,7 +46,7 @@ func (h *WordHandler) Get(c *gin.Context) {
 }
 
 func (h *WordHandler) List(c *gin.Context) {
-	words, err := h.words.List(c.Request.Context())
+	words, err := h.words.List(c.Request.Context(), currentUserID(c))
 	if err != nil {
 		h.fail(c, err)
 		return
@@ -62,7 +62,7 @@ func (h *WordHandler) Create(c *gin.Context) {
 	if !bindJSON(c, &wordInput) {
 		return
 	}
-	word, err := h.words.Create(c.Request.Context(), wordInput.EN, wordInput.RU, wordInput.Info, wordInput.Level, wordInput.CollectionID)
+	word, err := h.words.Create(c.Request.Context(), currentUserID(c), wordInput.EN, wordInput.RU, wordInput.Info, wordInput.Level, wordInput.CollectionID)
 	if err != nil {
 		h.fail(c, err)
 		return
@@ -79,7 +79,7 @@ func (h *WordHandler) Update(c *gin.Context) {
 	if !bindJSON(c, &wordInput) {
 		return
 	}
-	word, err := h.words.Update(c.Request.Context(), id, wordInput.EN, wordInput.RU, wordInput.Info, wordInput.Level, wordInput.CollectionID)
+	word, err := h.words.Update(c.Request.Context(), currentUserID(c), id, wordInput.EN, wordInput.RU, wordInput.Info, wordInput.Level, wordInput.CollectionID)
 	if err != nil {
 		h.fail(c, err)
 		return
@@ -92,7 +92,7 @@ func (h *WordHandler) Delete(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if err := h.words.Delete(c.Request.Context(), id); err != nil {
+	if err := h.words.Delete(c.Request.Context(), currentUserID(c), id); err != nil {
 		h.fail(c, err)
 		return
 	}
@@ -128,8 +128,7 @@ func (h *WordHandler) fail(c *gin.Context, err error) {
 		}})
 	case errors.Is(err, domain.ErrNotFound):
 		errorJSON(c, http.StatusNotFound, "not_found", "word not found")
-	
-	
+
 	case errors.Is(err, domain.ErrCollectionNotFound):
 		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": gin.H{
 			"code":    "validation",
@@ -163,7 +162,7 @@ func (h *WordHandler) SetFavorite(c *gin.Context) {
 		errorJSON(c, http.StatusBadRequest, "bad_json", "is_favorite is required")
 		return
 	}
-	word, err := h.words.SetFavorite(c.Request.Context(), id, *in.IsFavorite)
+	word, err := h.words.SetFavorite(c.Request.Context(), currentUserID(c), id, *in.IsFavorite)
 	if err != nil {
 		h.fail(c, err)
 		return
