@@ -152,6 +152,12 @@ func CurrentUser(c *gin.Context) (domain.User, bool) {
 	return user, ok
 }
 
+// currentUserID returns the id of the signed-in user. Use it only in handlers behind the Require middleware.
+func currentUserID(c *gin.Context) uuid.UUID {
+	user, _ := CurrentUser(c)
+	return user.ID
+}
+
 func (h *AuthHandler) respond(c *gin.Context, status int, user domain.User, token string) {
 	resp := UserResponse{ID: user.ID, Email: user.Email}
 	if c.GetHeader("X-Auth-Mode") == "token" {
@@ -219,6 +225,7 @@ func userAgent(c *gin.Context) string {
 	}
 	return string(runes)
 }
+
 // sameOrigin is a middleware that rejects requests from other sites (CSRF protection).
 func sameOrigin(allowedOrigin string) gin.HandlerFunc {
 	return func(c *gin.Context) {

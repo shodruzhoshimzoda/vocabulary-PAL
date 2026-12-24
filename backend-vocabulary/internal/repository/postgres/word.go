@@ -20,6 +20,7 @@ func NewWordRepo(pool *pgxpool.Pool) *WordRepo {
 		pool: pool,
 	}
 }
+
 const wordColumns = `id, en, ru, info, level, collection_id, is_favorite, created_at, updated_at`
 
 func scanWord(row pgx.Row) (domain_word.Word, error) {
@@ -39,10 +40,10 @@ func scanWord(row pgx.Row) (domain_word.Word, error) {
 
 	return word, err
 }
-func (r *WordRepo) Create(ctx context.Context, wordInput domain_word.WordInput) (domain_word.Word, error) {
+func (r *WordRepo) Create(ctx context.Context, userID uuid.UUID, wordInput domain_word.WordInput) (domain_word.Word, error) {
 	word, err := scanWord(r.pool.QueryRow(ctx,
-		`INSERT INTO words (en, ru, info, level, collection_id) VALUES ($1, $2, $3, $4, $5) RETURNING `+wordColumns,
-		wordInput.EN, wordInput.RU, wordInput.Info, wordInput.Level, wordInput.CollectionID,
+		`INSERT INTO words (user_id, en, ru, info, level, collection_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING `+wordColumns,
+		userID, wordInput.EN, wordInput.RU, wordInput.Info, wordInput.Level, wordInput.CollectionID,
 	))
 	if isForeignKeyViolation(err) {
 		return domain_word.Word{}, domain_word.ErrCollectionNotFound
@@ -50,8 +51,8 @@ func (r *WordRepo) Create(ctx context.Context, wordInput domain_word.WordInput) 
 	return word, err
 }
 
-func (r *WordRepo) List(ctx context.Context) ([]domain_word.Word, error) {
-	rows, err := r.pool.Query(ctx, `SELECT `+wordColumns+` FROM words ORDER BY created_at DESC, id DESC`)
+func (r *WordRepo) List(ctx context.Context, userID uuid.UUID) ([]domain_word.Word, error) {
+	rows, err := r.pool.Query(ctx, `SELECT `+wordColumns+` FROM words WHERE user_id = $1 ORDER BY created_at DESC, id DESC`, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -68,10 +69,10 @@ func (r *WordRepo) List(ctx context.Context) ([]domain_word.Word, error) {
 	return words, rows.Err()
 }
 
-func (r *WordRepo) Update(ctx context.Context, id uuid.UUID, wordInput domain_word.WordInput) (domain_word.Word, error) {
+func (r *WordRepo) Update(ctx context.Context, userID, id uuid.UUID, wordInput domain_word.WordInput) (domain_word.Word, error) {
 	w, err := scanWord(r.pool.QueryRow(ctx,
-		`UPDATE words SET en = $2, ru = $3, info = $4, level = $5, collection_id = $6, updated_at = now() WHERE id = $1 RETURNING `+wordColumns,
-		id, wordInput.EN, wordInput.RU, wordInput.Info, wordInput.Level, wordInput.CollectionID,
+		`UPDATE words SET en = $3, ru = $4, info = $5, level = $6, collection_id = $7, updated_at = now() WHERE id = $1 AND user_id = $2 RETURNING `+wordColumns,
+		id, userID, wordInput.EN, wordInput.RU, wordInput.Info, wordInput.Level, wordInput.CollectionID,
 	))
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
@@ -82,8 +83,8 @@ func (r *WordRepo) Update(ctx context.Context, id uuid.UUID, wordInput domain_wo
 	return w, err
 }
 
-func (r *WordRepo) Delete(ctx context.Context, id uuid.UUID) error {
-	tag, err := r.pool.Exec(ctx, `DELETE FROM words WHERE id = $1`, id)
+func (r *WordRepo) Delete(ctx context.Context, userID, id uuid.UUID) error {
+	tag, err := r.pool.Exec(ctx, `DELETE FROM words WHERE id = $1 AND user_id= $2`, id, userID)
 	if err != nil {
 		return err
 	}
@@ -93,11 +94,11 @@ func (r *WordRepo) Delete(ctx context.Context, id uuid.UUID) error {
 	return nil
 }
 
-func (r *WordRepo) Get(ctx context.Context, id uuid.UUID) (domain_word.Word, error) {
+func (r *WordRepo) Get(ctx context.Context, userID, id uuid.UUID) (domain_word.Word, error) {
 
-	query := `SELECT ` + wordColumns + " FROM words WHERE id = $1"
+	query := `SELECT ` + wordColumns + " FROM words WHERE id = $1 AND user_id = $2"
 
-	word, err := scanWord(r.pool.QueryRow(ctx, query, id))
+	word, err := scanWord(r.pool.QueryRow(ctx, query, id, userID))
 	if err != nil {
 
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -111,10 +112,10 @@ func (r *WordRepo) Get(ctx context.Context, id uuid.UUID) (domain_word.Word, err
 }
 
 // Make the word favorite
-func (r *WordRepo) SetFavorite(ctx context.Context, id uuid.UUID, isFavorite bool) (domain_word.Word, error) {
+func (r *WordRepo) SetFavorite(ctx context.Context, userID, id uuid.UUID, isFavorite bool) (domain_word.Word, error) {
 	word, err := scanWord(r.pool.QueryRow(ctx,
-		`UPDATE words SET is_favorite = $2, updated_at = now() WHERE id = $1 RETURNING `+wordColumns,
-		id, isFavorite,
+		`UPDATE words SET is_favorite = $3, updated_at = now() WHERE id = $1 AND user_id = $2 RETURNING `+wordColumns,
+		id, userID, isFavorite,
 	))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain_word.Word{}, domain_word.ErrNotFound
@@ -122,12 +123,11 @@ func (r *WordRepo) SetFavorite(ctx context.Context, id uuid.UUID, isFavorite boo
 	return word, err
 }
 
-
 // FindByEN looks a word up by its English text, ignoring case.
-func (r *WordRepo) FindByEN(ctx context.Context, en string) (domain_word.Word, error) {
+func (r *WordRepo) FindByEN(ctx context.Context, userID uuid.UUID, en string) (domain_word.Word, error) {
 	word, err := scanWord(r.pool.QueryRow(ctx,
-		`SELECT `+wordColumns+` FROM words WHERE lower(en) = lower($1) ORDER BY created_at DESC LIMIT 1`,
-		en,
+		`SELECT `+wordColumns+` FROM words WHERE user_id = $1 AND lower(en) = lower($2) ORDER BY created_at DESC LIMIT 1`,
+		userID, en,
 	))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain_word.Word{}, domain_word.ErrNotFound
@@ -138,18 +138,18 @@ func (r *WordRepo) FindByEN(ctx context.Context, en string) (domain_word.Word, e
 // Import saves many words in one transaction: either everything is saved or nothing.
 // With skipDuplicates, words that already exist (same English text, ignoring case) are skipped.
 // Collections are looked up by name (ignoring case) and created when missing.
-func (r *WordRepo) Import(ctx context.Context, items []domain_word.ImportItem, skipDuplicates bool) (domain_word.ImportResult, error) {
+func (r *WordRepo) Import(ctx context.Context, userID uuid.UUID, items []domain_word.ImportItem, skipDuplicates bool) (domain_word.ImportResult, error) {
 	var result domain_word.ImportResult
 
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
 		return result, err
 	}
-	defer func() { _ = tx.Rollback(ctx) }() 
+	defer func() { _ = tx.Rollback(ctx) }()
 
 	// the words ehich already in vocabulary
 	known := map[string]bool{}
-	rows, err := tx.Query(ctx, `SELECT en FROM words`)
+	rows, err := tx.Query(ctx, `SELECT en FROM words WHERE user_id=$1`, userID)
 	if err != nil {
 		return result, err
 	}
@@ -168,7 +168,7 @@ func (r *WordRepo) Import(ctx context.Context, items []domain_word.ImportItem, s
 
 	// collections sorted by names
 	collections := map[string]uuid.UUID{}
-	rows, err = tx.Query(ctx, `SELECT id, name FROM collections`)
+	rows, err = tx.Query(ctx, `SELECT id, name FROM collections WHERE user_id=$1`, userID)
 	if err != nil {
 		return result, err
 	}
@@ -202,8 +202,8 @@ func (r *WordRepo) Import(ctx context.Context, items []domain_word.ImportItem, s
 			id, ok := collections[collectionKey]
 			if !ok {
 				err := tx.QueryRow(ctx,
-					`INSERT INTO collections (name, kind) VALUES ($1, $2) RETURNING id`,
-					item.CollectionName, item.CollectionKind,
+					`INSERT INTO collections (user_id,	name, kind) VALUES ($1, $2, $3) RETURNING id`,
+					userID, item.CollectionName, item.CollectionKind,
 				).Scan(&id)
 				if isUniqueViolation(err) {
 					return result, domain_word.ErrCollectionExists
@@ -219,9 +219,9 @@ func (r *WordRepo) Import(ctx context.Context, items []domain_word.ImportItem, s
 
 		// clock_timestamp(), а не now(): now() одинаково для всей транзакции, и порядок слов потерялся бы
 		_, err := tx.Exec(ctx,
-			`INSERT INTO words (en, ru, info, level, collection_id, is_favorite, created_at, updated_at)
-			 VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp(), clock_timestamp())`,
-			in.EN, in.RU, in.Info, in.Level, in.CollectionID, item.IsFavorite,
+			`INSERT INTO words (user_id, en, ru, info, level, collection_id, is_favorite, created_at, updated_at)
+			 VALUES ($1, $2, $3, $4, $5, $6, $7, clock_timestamp(), clock_timestamp())`,
+			userID, in.EN, in.RU, in.Info, in.Level, in.CollectionID, item.IsFavorite,
 		)
 		if err != nil {
 			return result, err
