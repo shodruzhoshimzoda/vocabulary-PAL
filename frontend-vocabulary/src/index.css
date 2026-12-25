@@ -249,3 +249,13 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 .password-rules { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #999; }
 .password-rules li { display: flex; align-items: center; gap: 8px; }
 .password-rules li.ok { color: #2dd4bf; }
+
+/* ---- меню на всю высоту окна и кнопка выхода ---- */
+.sidebar, .overlay { position: fixed; }
+.nav { overflow-y: auto; min-height: 0; }
+.sidebar-foot p { overflow-wrap: anywhere; }
+.signout { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.header-right { display: flex; align-items: center; gap: 14px; }
+.logout-btn { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 1px solid #444; color: #2dd4bf; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+.logout-btn:hover { color: #f87171; border-color: #f87171; }
+@media (max-width: 640px) { .logout-btn span { display: none; } }

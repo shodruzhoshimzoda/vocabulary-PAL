@@ -4,13 +4,12 @@ import Sidebar from './components/Sidebar'
 import VocabularyPage from './pages/VocabularyPage'
 import FlashcardsPage from './pages/FlashcardsPage'
 import PlaceholderPage from './pages/PlaceholderPage'
-import { Menu } from 'lucide-react'
 import QuizPage from './pages/QuizPage'
 import AiExplainPage from './pages/AiExplainPage'
 import { useCollections } from './hooks/useCollections'
 import CollectionsPage from './pages/CollectionsPage'
 import ImportPage from './pages/ImportPage'
-
+import { LogOut, Menu } from 'lucide-react'
 import { useAuth } from './hooks/useAuth'
 import AuthPage from './pages/AuthPage'
 const PAGES = [
@@ -57,7 +56,12 @@ function MainApp({ user, onLogout }) {
             <span className="brand-text" aria-hidden="true">ocabulary<b>-PAL</b></span>
           </div>
         </div>
-        <h1 className="page-title">{page.title}</h1>
+              <div className="header-right">
+          <h1 className="page-title">{page.title}</h1>
+          <button className="logout-btn" onClick={onLogout} title={user.email}>
+            <LogOut size={18} /> <span>Logout</span>
+          </button>
+        </div>
       </header>
           {pageId === 'vocabulary' && <VocabularyPage {...wordsState} collections={collectionsState.collections} />}
                 {pageId === 'import' && (
