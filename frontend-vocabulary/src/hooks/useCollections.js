@@ -41,5 +41,4 @@ export function useCollections() {
 
   return { collections, loading, error, addCollection, editCollection, removeCollection, reload }
 
-  return { collections, loading, error, addCollection, editCollection, removeCollection }
 }

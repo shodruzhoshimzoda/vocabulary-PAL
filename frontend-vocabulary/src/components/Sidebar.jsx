@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
-import { X } from 'lucide-react'
-
+import { LogOut, X } from 'lucide-react'
 export default function Sidebar({ open, pages, activeId, onSelect, onClose, user, onSignOut }) {
   useEffect(() => {
     if (!open) return
@@ -38,9 +37,9 @@ export default function Sidebar({ open, pages, activeId, onSelect, onClose, user
         </nav>
 
         <div className="sidebar-foot">
-          <p>User: guest</p>
-          <button className="signout" onClick={() => alert('Sign Out — подключим к /api/auth позже')}>
-            Sign Out
+          <p>{user.email}</p>
+          <button className="signout" onClick={onSignOut}>
+            <LogOut size={18} /> Logout
           </button>
         </div>
       </aside>
