@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import EditorDialog from './EditorDialog'
 import { KIND_OPTIONS } from '../utils/collections'
 
 const MESSAGES = {
-  required: 'Обязательное поле',
-  'too long': 'Слишком длинное значение',
-  invalid: 'Недопустимое значение',
+  required: 'Required field',
+  'too long': 'Value is too long',
+  invalid: 'Invalid value',
 }
 
 export default function CollectionModal({ collection, onSave, onClose }) {
@@ -14,11 +15,6 @@ export default function CollectionModal({ collection, onSave, onClose }) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
 
   async function submit(e) {
     e.preventDefault()
@@ -38,7 +34,7 @@ export default function CollectionModal({ collection, onSave, onClose }) {
     fields[field] && <small className="field-error">{MESSAGES[fields[field]] ?? fields[field]}</small>
 
   return (
-    <div className="modal open" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <EditorDialog label="Collection editor" onClose={onClose}>
       <form className="card" onSubmit={submit}>
         <h2>{collection ? 'Edit collection' : 'New collection'}</h2>
 
@@ -46,14 +42,14 @@ export default function CollectionModal({ collection, onSave, onClose }) {
           className={fields.name ? 'invalid' : ''}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Название фильма, сериала или книги"
+          aria-label="Collection name" placeholder="Collection name"
           maxLength={100}
           autoFocus
         />
         {fieldError('name')}
 
         <select
-          className={fields.kind ? 'invalid' : ''}
+          aria-label="Source type" className={fields.kind ? 'invalid' : ''}
           value={kind}
           onChange={(e) => setKind(e.target.value)}
         >
@@ -68,6 +64,6 @@ export default function CollectionModal({ collection, onSave, onClose }) {
         <button className="btn" type="submit" disabled={saving}>Save</button>
         <button className="btn cancel" type="button" onClick={onClose}>Cancel</button>
       </form>
-    </div>
+    </EditorDialog>
   )
 }

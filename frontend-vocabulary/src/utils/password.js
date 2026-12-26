@@ -6,19 +6,19 @@ export function passwordRules(password) {
   return [
     {
       id: 'length',
-      label: `От ${PASSWORD_MIN} до ${PASSWORD_MAX} символов`,
+      label: `${PASSWORD_MIN}–${PASSWORD_MAX} characters`,
       ok: password.length >= PASSWORD_MIN && password.length <= PASSWORD_MAX,
     },
-    { id: 'upper', label: 'Заглавная буква (A-Z)', ok: /[A-Z]/.test(password) },
-    { id: 'digit', label: 'Цифра', ok: /[0-9]/.test(password) },
+    { id: 'upper', label: 'Uppercase letter (A-Z)', ok: /[A-Z]/.test(password) },
+    { id: 'digit', label: 'Digit', ok: /[0-9]/.test(password) },
     {
       id: 'special',
-      label: 'Спецсимвол, например ! @ # $ %',
+      label: 'Special character, e.g. ! @ # $ %',
       ok: /[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]/.test(password),
     },
     {
       id: 'chars',
-      label: 'Только английские буквы, цифры и символы, без пробелов',
+      label: 'English letters, digits and symbols only. No spaces.',
       ok: /^[\x21-\x7e]*$/.test(password),
     },
   ]

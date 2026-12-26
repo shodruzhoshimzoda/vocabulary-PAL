@@ -1,16 +1,40 @@
-# React + Vite
+# Vocabulary PAL · Веб-интерфейс
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Клиент на React и Vite. Использует существующий Go API и авторизацию через cookie. Миграции и новые ключи не нужны. Интерфейс на английском языке, переводы и пояснения остаются на русском.
 
-Currently, two official plugins are available:
+## Как установить
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Сохрани свои локальные изменения в отдельной ветке или сделай резервную копию папки `frontend-vocabulary`.
+2. Распакуй архив в отдельный каталог. Сравни папку `frontend-vocabulary` с текущей и перенеси её содержимое в одноимённую папку репозитория. Не изменяй корневой `.env` и конфигурацию Caddy.
+3. Для локальной разработки запусти Go API на localhost:8080. В каталоге `frontend-vocabulary` выполни следующие команды с Node.js 24.
 
-## React Compiler
+```sh
+npm ci
+npm run lint
+npm run build
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Открой URL из сообщения Vite. В режиме разработки `vite.config.js` проксирует `/api` на localhost:8080. Если локальный сервер работает на другом порту, укажи его в `server.proxy`. В Docker запросы к `/api` обрабатывает nginx. Оставь `VITE_API_URL` пустым для запросов к тому же домену.
 
-## Expanding the Oxlint configuration
+## Обновление на VPS
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+После переноса проверенной папки на сервер, при уже работающем backend, из корня репозитория выполни команду с теми же параметрами Compose, которые использовал при запуске проекта.
+
+```sh
+docker compose up -d --build --no-deps frontend
+docker compose ps frontend
+```
+
+Проверь вход, словарь, открытие коллекции и тренировку. Если нужен откат, восстанови сохранённую папку и повтори сборку сервиса frontend.
+
+## Где менять дизайн
+
+- `src/index.css` — цвета, типографика и оформление всех экранов. Общие переменные находятся в блоке `:root`.
+- `src/mobile.css` — адаптация под планшет и телефон.
+- `src/art` — оригинальные иллюстрации в WebP. Обложка зависит от типа коллекции.
+- `src/App.jsx`, `src/components/Sidebar.jsx` и `src/utils/navigation.js` — навигация и настройки отображения. В браузере сохраняются только настройки вида в ключе `pal.display`.
+- `src/pages/VocabularyPage.jsx` — поиск по английским словам и переводу, фильтр уровня и сортировка. Клавиша / переводит фокус в поиск.
+- `src/components/WordRow.jsx` — строка словаря, подробная карточка и слово дня. Оно выбирается по дате из текущего списка и может измениться при обновлении списка. Пример берётся из сохранённых заметок. Озвучивание зависит от поддержки синтеза речи и голосов в браузере.
+- `src/pages/AiExplainPage.jsx` — запрос объяснения и отображение ответа. Карточка дня не вызывает AI.
+- `src/api.jsx` — HTTP-запросы к существующему API. Боевой клиент требует сети. Демонстрационный HTML с тестовыми данными распространяется отдельно.

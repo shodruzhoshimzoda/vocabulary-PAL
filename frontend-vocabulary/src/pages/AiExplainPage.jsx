@@ -3,8 +3,8 @@ import { Check, Plus, Sparkles } from 'lucide-react'
 import { explainWord } from '../api'
 import { formatInfo } from '../utils/formatInfo'
 import LevelBadge from '../components/LevelBadge'
-export default function AiExplainPage({ addWord }) {
-  const [text, setText] = useState('')
+export default function AiExplainPage({ addWord, initial }) {
+  const [text, setText] = useState(initial || '')
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -51,15 +51,18 @@ export default function AiExplainPage({ addWord }) {
 
   return (
     <div className="ai-page">
+      <div className="ai-intro">
+        <h2>Explore a word or phrase</h2>
+        <p>Get the meaning, usage notes and examples in context.</p>
       <form className="ai-form" onSubmit={submit}>
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Word or phrase in English, e.g., “run out of”."
+          placeholder="Try “to figure out”" aria-label="English word or phrase" disabled={loading || adding}
           maxLength={100}
           autoFocus
         />
-        <button className="btn ai" type="submit" disabled={loading || !text.trim()}>
+        <button className="btn ai" type="submit" disabled={loading || adding || !text.trim()}>
           {loading ? (
             'Thinking…'
           ) : (
@@ -69,6 +72,8 @@ export default function AiExplainPage({ addWord }) {
           )}
         </button>
       </form>
+      {!result && !loading && <div className="suggestions">{['serendipity','come across','resilient'].map(word=><button key={word} onClick={()=>setText(word)}>{word}</button>)}</div>}
+      </div>
 
       {error && <div className="ai-error">{error}</div>}
 
@@ -85,25 +90,23 @@ export default function AiExplainPage({ addWord }) {
           {inDictionary ? (
             <div className="ai-dict yes">
               <Check size={16} />
-              {added
-                ? 'Add to vocabulary'
-                : `Есть в словаре: ${result.dictionary_word.en} — ${result.dictionary_word.ru}`}
+              {added ? 'Saved to vocabulary' : 'Already in your vocabulary'}
             </div>
           ) : (
             <div className="ai-dict no">
-              <span>Нет в словаре</span>
+
               <button className="btn" type="button" onClick={add} disabled={adding}>
-                <Plus size={16} /> {adding ? 'Adding…' : 'Add to dictionary'}
+                <Plus size={16} /> {adding ? 'Adding…' : 'Add to vocabulary'}
               </button>
             </div>
           )}
 
-          <section>
-         <h3>When to use it</h3>
+          {result.explanation && <section>
+            <h3>When to use it</h3>
             <p>{result.explanation}</p>
-          </section>
+          </section>}
 
-          {result.nuances.length > 0 && (
+          {result.nuances?.length > 0 && (
             <section>
               <h3>Nuances</h3>
               <ul>
@@ -114,7 +117,7 @@ export default function AiExplainPage({ addWord }) {
             </section>
           )}
 
-          {result.synonyms.length > 0 && (
+          {result.synonyms?.length > 0 && (
             <section>
               <h3>Synonyms</h3>
               <ul>
@@ -128,14 +131,14 @@ export default function AiExplainPage({ addWord }) {
             </section>
           )}
 
-          <section>
+          {result.examples?.length > 0 && <section>
             <h3>Examples</h3>
             <ul className="ai-examples">
-              {result.examples.map((example, i) => (
+              {result.examples?.map((example, i) => (
                 <li key={i}>{example}</li>
               ))}
             </ul>
-          </section>
+          </section>}
         </article>
       )}
     </div>

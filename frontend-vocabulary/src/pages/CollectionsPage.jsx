@@ -4,10 +4,10 @@ import CollectionModal from '../components/CollectionModal'
 import VocabularyPage from './VocabularyPage'
 import { KIND_ICONS, KIND_LABELS } from '../utils/collections'
 import KindFilter from '../components/KindFilter'
-export default function CollectionsPage({ wordsState, collectionsState, onRemoveCollection }) {
+export default function CollectionsPage({ wordsState, collectionsState, onRemoveCollection, openId, go, prefs, create }) {
   const { collections, loading, error, addCollection, editCollection } = collectionsState
-  const [openId, setOpenId] = useState(null)
-  const [modal, setModal] = useState(null) // null | { collection: Collection | null }
+  const setOpenId = id => go('collections',id)
+  const [modal, setModal] = useState(create ? {collection:null} : null) // null | { collection: Collection | null }
   const [kind, setKind] = useState('all') // фильтр по типу: all | movie | series | book | game | other
   const opened = collections.find((c) => c.id === openId)
   // сколько коллекций каждого типа и какие из них показывать
@@ -63,18 +63,19 @@ export default function CollectionsPage({ wordsState, collectionsState, onRemove
               </button>
             </div>
           </div>
-          <VocabularyPage {...wordsState} collections={collections} collectionId={opened.id} />
+          <VocabularyPage key={opened.id} prefs={prefs} go={go} {...wordsState} collections={collections} collectionId={opened.id} />
         </>
       ) : (
         <div className="collections">
-          <div className="collections-head">
-            <b>{collections.length} collections</b>
+          <div className="page-heading">
+            <h1>Collections</h1>
+            <span className="counter">{collections.length}</span>
             <button className="btn add" onClick={() => setModal({ collection: null })}>
-              <Plus size={20} /> New
+              <Plus size={19} /> New collection
             </button>
           </div>
 
-          {loading && <div className="status">Загрузка…</div>}
+          {loading && <div className="status">Loading…</div>}
           {error && <div className="status error">{error}</div>}
           {!loading && !error && collections.length === 0 && (
             <div className="status">
@@ -85,17 +86,18 @@ export default function CollectionsPage({ wordsState, collectionsState, onRemove
             <KindFilter value={kind} onChange={setKind} total={collections.length} counts={kindCounts} />
           )}
           {collections.length > 0 && shown.length === 0 && (
-            <div className="status">В этой категории пока нет коллекций.</div>
+            <div className="status">No collections in this category yet.</div>
           )}
           <div className="collection-grid">
             {shown.map((collection) => {
               const Icon = KIND_ICONS[collection.kind] ?? Folder
               return (
                 <button key={collection.id} className="collection-card" onClick={() => setOpenId(collection.id)}>
-                  <Icon size={22} className="collection-icon" />
+                  <span className={'cover scene0 cover-'+collection.kind}/>
+                  <span className={'category '+collection.kind}><Icon size={16}/>{KIND_LABELS[collection.kind]}</span>
                   <span className="collection-card-name">{collection.name}</span>
                   <span className="collection-card-meta">
-                    {KIND_LABELS[collection.kind]} · {counts[collection.id] ?? 0} words
+                    {counts[collection.id] ?? 0} {counts[collection.id]===1?'word':'words'}
                   </span>
                 </button>
               )
@@ -105,7 +107,7 @@ export default function CollectionsPage({ wordsState, collectionsState, onRemove
       )}
 
       {modal && (
-        <CollectionModal collection={modal.collection} onSave={handleSave} onClose={() => setModal(null)} />
+        <CollectionModal collection={modal.collection} onSave={handleSave} onClose={() => {setModal(null); if (create) go("collections")}} />
       )}
     </>
   )

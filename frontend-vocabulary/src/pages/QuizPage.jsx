@@ -9,7 +9,7 @@ function Quiz({ words }) {
   const [score, setScore] = useState({ right: 0, total: 0 })
 
   const answered = pickedId !== null
-  const explanation = question.word.info?.split('\n')[0]
+
 
   function choose(option) {
     if (answered) return
@@ -60,7 +60,7 @@ function Quiz({ words }) {
 
       {answered && (
         <div className="quiz-result">
-          {explanation && <p>{explanation}</p>}
+
           <button className="btn" onClick={next}>
             Next <ChevronRight size={18} />
           </button>
@@ -71,10 +71,10 @@ function Quiz({ words }) {
 }
 
 export default function QuizPage({ words, loading, error }) {
-  if (loading) return <div className="status">Загрузка…</div>
+  if (loading) return <div className="status">Loading…</div>
   if (error) return <div className="status error">{error}</div>
   if (countUniqueTranslations(words) < 4) {
-    return <div className="status">Для теста нужно минимум 4 слова с разными переводами. Добавь их на странице Vocabulary.</div>
+    return <div className="status">Add at least four different translations to start a quiz.</div>
   }
   return <Quiz words={words} />
 }

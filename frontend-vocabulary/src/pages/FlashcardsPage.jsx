@@ -37,7 +37,7 @@ export default function FlashcardsPage({ words, loading, error }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [total, move])
 
-  if (loading) return <div className="status">Загрузка…</div>
+  if (loading) return <div className="status">Loading…</div>
   if (error) return <div className="status error">{error}</div>
   if (total === 0) return <div className="status">No words yet. Add some on the Vocabulary page.</div>
 

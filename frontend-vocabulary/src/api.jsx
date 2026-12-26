@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+const API_URL = import.meta.env.VITE_API_URL ?? ''
 // вызывается, когда сервер отвечает 401: сессия закончилась или человек не вошёл
 let unauthorizedHandler = () => {}
 export const setUnauthorizedHandler = (fn) => {
@@ -12,7 +12,7 @@ async function request(path, options = {}) {
       ...options,
     })
   } catch {
-    throw new Error('Сервер недоступен')
+    throw new Error('Server unavailable')
   }
 
   if (res.status === 204) return null
@@ -21,7 +21,7 @@ async function request(path, options = {}) {
 
   const data = await res.json().catch(() => null)
   if (!res.ok) {
-    const err = new Error(data?.error?.message ?? `Ошибка ${res.status}`)
+    const err = new Error(data?.error?.message ?? `Error ${res.status}`)
     err.fields = data?.error?.fields ?? {}
     throw err
   }

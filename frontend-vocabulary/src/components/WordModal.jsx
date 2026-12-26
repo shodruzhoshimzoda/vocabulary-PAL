@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import EditorDialog from './EditorDialog'
 import { explainWord } from '../api'
 import { Sparkles } from 'lucide-react'
 import { formatInfo } from '../utils/formatInfo'
 
 const MESSAGES = {
-  required: 'Обязательное поле',
-  'too long': 'Слишком длинное значение',
-   invalid: 'Недопустимое значение',
-  'not found': 'Коллекция не найдена',
+  required: 'Required field',
+  'too long': 'Value is too long',
+   invalid: 'Invalid value',
+  'not found': 'Collection not found',
 
 }
 
@@ -24,11 +25,6 @@ export default function WordModal({ word, onSave, onClose, collections = [], def
   const [saving, setSaving] = useState(false)
   const [generating, setGenerating] = useState(false)
 
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
 
     // при добавлении нового слова проверяем, нет ли такого в словаре
   function confirmDuplicate() {
@@ -37,7 +33,7 @@ export default function WordModal({ word, onSave, onClose, collections = [], def
     if (!duplicate) return true
 
     const collection = collections.find((c) => c.id === duplicate.collection_id)
-    const place = collection ? ` (коллекция "${collection.name}")` : ''
+    const place = collection ? ` (collection "${collection.name}")` : ''
     return window.confirm(`The word "${duplicate.en}" already exists in your dictionary: ${duplicate.ru}${place}.\nAdd it again?`)
   }
 
@@ -67,7 +63,7 @@ export default function WordModal({ word, onSave, onClose, collections = [], def
     try {
       const result = await explainWord(en, ru)
       if (!ru.trim()) setRu(result.translation)
-      setInfo(formatInfo(result))
+      if (!info.trim() || window.confirm("Replace your notes with the AI explanation?")) setInfo(formatInfo(result))
       setLevel(result.level)
     } catch (err) {
       setError(err.message)
@@ -80,7 +76,7 @@ export default function WordModal({ word, onSave, onClose, collections = [], def
     fields[name] && <small className="field-error">{MESSAGES[fields[name]] ?? fields[name]}</small>
 
   return (
-    <div className="modal open" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <EditorDialog label="Word editor" onClose={onClose}>
       <form className="card" onSubmit={submit}>
         <h2>{word ? 'Edit word' : 'Add word'}</h2>
 
@@ -88,7 +84,7 @@ export default function WordModal({ word, onSave, onClose, collections = [], def
           className={fields.en ? 'invalid' : ''}
           value={en}
           onChange={(e) => setEn(e.target.value)}
-          placeholder="English - apple"
+          aria-label="English" placeholder="English word or phrase" maxLength={100}
           autoFocus
         />
         {fieldError('en')}
@@ -97,7 +93,7 @@ export default function WordModal({ word, onSave, onClose, collections = [], def
           className={fields.ru ? 'invalid' : ''}
           value={ru}
           onChange={(e) => setRu(e.target.value)}
-          placeholder="Russian - яблоко"
+          aria-label="Russian" placeholder="Russian translation" maxLength={100}
         />
         {fieldError('ru')}
 
@@ -110,7 +106,7 @@ export default function WordModal({ word, onSave, onClose, collections = [], def
         </button>
 
         <select
-          className={fields.level ? 'invalid' : ''}
+          aria-label="Level" className={fields.level ? 'invalid' : ''}
           value={level}
           onChange={(e) => setLevel(e.target.value)}
         >
@@ -122,7 +118,7 @@ export default function WordModal({ word, onSave, onClose, collections = [], def
         {fieldError('level')}
           {collections.length > 0 && (
           <select
-            className={fields.collection_id ? 'invalid' : ''}
+            aria-label="Collection" className={fields.collection_id ? 'invalid' : ''}
             value={collectionId}
             onChange={(e) => setCollectionId(e.target.value)}
           >
@@ -137,8 +133,8 @@ export default function WordModal({ word, onSave, onClose, collections = [], def
           className={fields.info ? 'invalid' : ''}
           value={info}
           onChange={(e) => setInfo(e.target.value)}
-          rows={6}
-          placeholder="Info / AI explanation (Not necessarily.)"
+          rows={5} aria-label="Notes" maxLength={2000}
+          placeholder="Notes or AI explanation (optional)"
         />
         {fieldError('info')}
 
@@ -147,6 +143,6 @@ export default function WordModal({ word, onSave, onClose, collections = [], def
         <button className="btn" type="submit" disabled={saving || generating}>Save</button>
         <button className="btn cancel" type="button" onClick={onClose}>Cancel</button>
       </form>
-    </div>
+    </EditorDialog>
   )
 }

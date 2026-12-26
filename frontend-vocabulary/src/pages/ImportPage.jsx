@@ -87,6 +87,7 @@ export default function ImportPage({ words, collections, onImported }) {
           with the structure <code>{'{"words": [...]}'}</code>.
         </p>
 
+        <details><summary>File format and example</summary>
         <pre className="code-block">{EXAMPLE}</pre>
 
         <ul>
@@ -110,7 +111,7 @@ export default function ImportPage({ words, collections, onImported }) {
             The last imported word will appear at the top of the list.
             Maximum: {MAX_IMPORT_WORDS} words.
           </li>
-        </ul>
+        </ul></details>
 
         <div className="import-row">
           <label className="btn cancel file-btn">

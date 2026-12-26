@@ -1,10 +1,12 @@
+import { Brand } from '../components/Sidebar'
+import InstallApp from '../components/InstallApp'
 import { useState } from 'react'
 import { Check, Circle, Eye, EyeOff } from 'lucide-react'
 import { passwordRules } from '../utils/password'
 
 const EMAIL_ERRORS = {
-  required: 'Введи email',
-  invalid: 'Неверный формат email',
+  required: 'Enter your email',
+  invalid: 'Invalid email address',
 }
 
 export default function AuthPage({ auth }) {
@@ -44,12 +46,14 @@ export default function AuthPage({ auth }) {
 
   return (
     <div className="auth-page">
+      <div className="auth-scene scene0">
+        <div className="auth-quote"><span className="eyebrow">Vocabulary PAL</span>
+          <h1>Words worth<br/>remembering.</h1>
+          <p>Build a personal dictionary from the things you read, watch and play.</p></div>
+      </div>
       <div className="auth-card">
-        <div className="brand auth-brand" role="img" aria-label="vocabulary-PAL">
-          <img src="/favicon.svg" alt="" />
-          <span className="brand-text" aria-hidden="true">ocabulary<b>-PAL</b></span>
-        </div>
-
+        <Brand/>
+        <h2>{isRegister?'Create your account':'Welcome back'}</h2>
         <div className="seg auth-tabs">
           <button type="button" className={`seg-btn ${!isRegister ? 'active' : ''}`} onClick={() => switchMode('login')}>
             Sign in
@@ -64,10 +68,10 @@ export default function AuthPage({ auth }) {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email"
+            placeholder="Email" aria-label="Email"
             autoComplete="email"
             className={fields.email ? 'invalid' : ''}
-            autoFocus
+            autoCapitalize="none"
           />
           {fields.email && <small className="field-error">{EMAIL_ERRORS[fields.email] ?? fields.email}</small>}
 
@@ -76,7 +80,7 @@ export default function AuthPage({ auth }) {
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
+              placeholder="Password" aria-label="Password"
               autoComplete={isRegister ? 'new-password' : 'current-password'}
               className={fields.password ? 'invalid' : ''}
             />
@@ -89,7 +93,7 @@ export default function AuthPage({ auth }) {
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          {fields.password && <small className="field-error">Пароль не подходит под правила ниже</small>}
+          {fields.password && <small className="field-error">Please check the password rules below.</small>}
 
           {isRegister && (
             <ul className="password-rules">
@@ -107,6 +111,7 @@ export default function AuthPage({ auth }) {
             {loading ? 'Please wait…' : isRegister ? 'Create account' : 'Sign in'}
           </button>
         </form>
+        <InstallApp />
       </div>
     </div>
   )
