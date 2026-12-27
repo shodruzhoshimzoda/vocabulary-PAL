@@ -13,6 +13,8 @@ import (
 )
 
 type WordService interface {
+	Sync(ctx context.Context,userID uuid.UUID,op domain.SyncCommand,
+) error
 	Create(ctx context.Context, userID uuid.UUID, en, ru, info, level string, collectionID *uuid.UUID) (domain.Word, error)
 	Update(ctx context.Context, userID uuid.UUID, id uuid.UUID, en, ru, info, level string, collectionID *uuid.UUID) (domain.Word, error)
 	List(ctx context.Context, userID uuid.UUID) ([]domain.Word, error)
