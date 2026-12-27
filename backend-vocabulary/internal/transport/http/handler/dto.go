@@ -19,6 +19,7 @@ type WordRequest struct {
 //  WordResponse - word response body
 type WordResponse struct {
 	ID 			uuid.UUID		`json:"id"`
+	Version 	int64 `json:"version"`
 	EN 			string 			`json:"en"`
 	RU 			string 			`json:"ru"`
 	Info 		string			`json:"info"`
@@ -33,6 +34,7 @@ type WordResponse struct {
 func toWordResponse(w domain_word.Word) WordResponse {
 	return WordResponse{
 		ID: w.ID,
+		Version: w.Version,
 		EN: w.EN,
 		RU: w.RU,
 		IsFavorite: w.IsFavorite,
