@@ -39,6 +39,7 @@ func NewRouter(h *WordHandler, collections *CollectionHandler, explain *ExplainH
 		private.PUT("/words/:id/favorite", h.SetFavorite)
 		private.DELETE("/words/:id", h.Delete)
 		private.POST("/words/import", h.Import)
+		private.POST("/words/sync", h.Sync)
 		private.POST("/ai/explain", explain.Explain)
 
 		private.GET("/collections", collections.List)
