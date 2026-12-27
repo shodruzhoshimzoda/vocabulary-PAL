@@ -11,6 +11,8 @@ import (
 
 // The DB layer must meet the needs of the service layer handlers.
 type WordRepository interface {
+	Sync( ctx context.Context,userID uuid.UUID,op domain_word.SyncCommand,) error
+
 	Create(ctx context.Context, userID uuid.UUID, in domain_word.WordInput) (domain_word.Word, error)
 	List(ctx context.Context, userID uuid.UUID) ([]domain_word.Word, error)
 	Update(ctx context.Context, userID uuid.UUID, id uuid.UUID, in domain_word.WordInput) (domain_word.Word, error)
