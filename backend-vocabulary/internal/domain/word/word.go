@@ -20,6 +20,7 @@ var (
 
 type Word struct {
 	ID       		uuid.UUID
+	Version         int64
 	EN         		string   
 	RU         		string   
 	Info       		string
