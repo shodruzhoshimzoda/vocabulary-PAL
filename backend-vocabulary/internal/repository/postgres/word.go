@@ -21,7 +21,7 @@ func NewWordRepo(pool *pgxpool.Pool) *WordRepo {
 	}
 }
 
-const wordColumns = `id, en, ru, info, level, collection_id, is_favorite, created_at, updated_at`
+const wordColumns = `id, en, ru, info, level, collection_id, is_favorite, created_at, updated_at, version`
 
 func scanWord(row pgx.Row) (domain_word.Word, error) {
 	var word domain_word.Word
@@ -36,6 +36,7 @@ func scanWord(row pgx.Row) (domain_word.Word, error) {
 		&word.IsFavorite,
 		&word.CreatedAt,
 		&word.UpdatedAt,
+		&word.Version,
 	)
 
 	return word, err
